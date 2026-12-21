@@ -1,6 +1,6 @@
 # Créditos y procedencia
 
-Incantamentum 1.0.0 es una **continuación no oficial** de Enchant Calculator. Este documento deja
+Incantamentum 1.0.1 es una **continuación no oficial** de Enchant Calculator. Este documento deja
 constancia de qué es de quién y qué se cambió.
 
 ## Proyecto original
@@ -44,6 +44,12 @@ Nuevo de Incantamentum 1.0.0:
 - Pruebas nuevas y pruebas de cliente ampliadas; documentación y flujo de integración continua en
   castellano.
 - Retirada de la integración de publicación en Modrinth.
+
+Nuevo en Incantamentum 1.0.1:
+
+- Logotipo oficial nuevo: yunque arcano en medallón dorado. Sustituye al libro violeta de 1.0.0 en
+  los recursos del mod (`assets/incantamentum/icon.png`) y en el README (`images/logo.png`). Es la
+  única novedad de esta versión; no hay cambios funcionales.
 
 ## Herramientas
 

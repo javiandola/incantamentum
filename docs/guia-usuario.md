@@ -7,7 +7,7 @@ muestra el orden más barato para combinar tus libros.
 ## Antes de empezar
 
 - Minecraft Java **26.3** con **Fabric Loader** y **Fabric API 0.161.0+26.3**.
-- El JAR del mod en la carpeta `mods`: `incantamentum-1.0.0+26.3.jar`.
+- El JAR del mod en la carpeta `mods`: `incantamentum-1.0.1+26.3.jar`.
 - Si tenías EnchantCalc, quita su JAR y el antiguo paquete de traducción. Tu configuración se
   importa sola la primera vez.
 

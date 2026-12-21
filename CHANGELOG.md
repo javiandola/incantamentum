@@ -1,5 +1,25 @@
 # Historial de cambios
 
+## 1.0.1 — 2026-12-21
+
+Actualización exclusivamente estética. No hay cambios de funcionalidad, algoritmo, interfaz,
+traducción, dependencias, configuración ni requisitos de compatibilidad; las mismas pruebas de la
+1.0.0 se ejecutan y superan sin cambios.
+
+### Cambiado
+
+- **Logotipo oficial nuevo**: «Yunque arcano en medallón dorado». Sustituye al libro violeta en los
+  recursos internos del mod (`src/main/resources/assets/incantamentum/icon.png`, 128×128) y en la
+  documentación del repositorio (`images/logo.png`, 512×512). Se conservan las proporciones, los
+  colores y la transparencia de la imagen original; solo se ha adaptado la resolución.
+- Se actualizan los metadatos de versión y los nombres de artefacto de la documentación
+  (`stonecutter.properties.toml`, README, CREDITOS, CONTRIBUIR y guía de usuario).
+
+### Sin cambios
+
+- Código funcional, mixin, recursos de idioma (`es_es.json`, `en_us.json`), configuración y flujo de
+  integración continua: idénticos a 1.0.0.
+
 ## 1.0.0 — 2026-12-21
 
 Primera versión estable de **Incantamentum**, continuación no oficial de EnchantCalc 2.0.0 (MIT) con

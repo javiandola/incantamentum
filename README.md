@@ -9,7 +9,7 @@ panel derecho el orden exacto con el que hay que combinar tus libros para gastar
 posibles y no toparte con «¡Demasiado caro!». Es un mod de cliente para Fabric: no automatiza el
 encantamiento, no modifica el juego, no añade paquetes de red ni envía telemetría.
 
-Incantamentum 1.0.0 es una continuación no oficial de
+Incantamentum 1.0.1 es una continuación no oficial de
 [Enchant Calculator / EnchantCalc 2.0.0](https://github.com/bloker0000/enchantcalc), de Wolftifact
 (MIT), con identidad propia, un selector de niveles por encantamiento y toda la interfaz y la
 documentación en español de España. Los créditos completos están en [CREDITOS.md](CREDITOS.md).
@@ -49,7 +49,7 @@ documentación en español de España. Los créditos completos están en [CREDIT
 | Java | 25 o superior |
 | Entorno | Cliente (`environment: client`) |
 
-No se anuncian otras versiones de Minecraft: 1.0.0 solo se compila y se prueba contra 26.3. Para
+No se anuncian otras versiones de Minecraft: 1.0.1 solo se compila y se prueba contra 26.3. Para
 lanzar Gradle basta Java 21 o superior; Gradle descarga por su cuenta el JDK 25 con el que se
 compila el mod.
 
@@ -57,7 +57,7 @@ compila el mod.
 
 1. Instala **Fabric Loader** para Minecraft 26.3.
 2. Descarga **Fabric API 0.161.0+26.3** y ponlo en la carpeta `mods`.
-3. Copia **`incantamentum-1.0.0+26.3.jar`** en la carpeta `mods`.
+3. Copia **`incantamentum-1.0.1+26.3.jar`** en la carpeta `mods`.
 4. **Retira EnchantCalc** (`EnchantCalc-*.jar`) si lo tenías: los dos mods juntos mostrarían dos
    calculadoras en el mismo yunque. Retira también el antiguo paquete de traducción: Incantamentum
    lleva la traducción integrada.
@@ -163,7 +163,7 @@ a la red para bajar Minecraft, Fabric y las dependencias.
 
 ```sh
 ./gradlew :26.3:build                 # compila y ejecuta las pruebas unitarias
-./gradlew :26.3:buildAndCollect       # además copia el JAR a build/libs/1.0.0/
+./gradlew :26.3:buildAndCollect       # además copia el JAR a build/libs/1.0.1/
 ./gradlew :26.3:runClient            # cliente de desarrollo para probar a mano
 ./gradlew :26.3:runClientGameTest    # pruebas de cliente con el juego real y capturas
 ```
@@ -172,7 +172,7 @@ El proyecto usa [Stonecutter](https://stonecutter.kikugie.dev/) igual que su bas
 escrito para 26.3 y el árbol de versiones tiene un único nodo, `26.3`. Las tareas llevan por tanto
 el prefijo `:26.3:`.
 
-- Resultado de la compilación: `versions/26.3/build/libs/incantamentum-1.0.0+26.3.jar` (el JAR de la
+- Resultado de la compilación: `versions/26.3/build/libs/incantamentum-1.0.1+26.3.jar` (el JAR de la
   release) y `...-sources.jar` (fuentes).
 - Informe de pruebas unitarias: `versions/26.3/build/reports/tests/test/index.html`.
 - Capturas y registro de las pruebas de cliente:
@@ -199,7 +199,7 @@ Incantamentum es un mod de cliente: no añade paquetes de red propios ni conteni
 hace falta instalarlo en el servidor. La funcionalidad se ha probado en un mundo local con servidor
 integrado y en las pruebas de cliente con el juego real.
 
-**Prueba directa en Realms y en servidores multijugador externos de la versión 1.0.0: no realizada.**
+**Prueba directa en Realms y en servidores multijugador externos de la versión 1.0.1: no realizada.**
 Si encuentras algún problema en uno de ellos, abre una incidencia con el registro del juego.
 
 ## Limitaciones conocidas

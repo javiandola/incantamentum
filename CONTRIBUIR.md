@@ -21,8 +21,8 @@ cambio.
 ./gradlew :26.3:clean :26.3:build --stacktrace
 ```
 
-- El JAR de la release queda en `versions/26.3/build/libs/incantamentum-1.0.0+26.3.jar`.
-- `./gradlew :26.3:buildAndCollect` lo copia además a `build/libs/1.0.0/`.
+- El JAR de la release queda en `versions/26.3/build/libs/incantamentum-1.0.1+26.3.jar`.
+- `./gradlew :26.3:buildAndCollect` lo copia además a `build/libs/1.0.1/`.
 - Si algún día se añade otro nodo de Minecraft, se hace en `settings.gradle.kts` (Stonecutter) y en
   `stonecutter.properties.toml`; no se cambia la versión del nodo 26.3 a la ligera.
 
