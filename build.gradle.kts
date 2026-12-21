@@ -1,12 +1,11 @@
-// Runs once per Stonecutter node (versions/<minecraft version>). `sc.current` is that node.
+// Se ejecuta una vez por nodo de Stonecutter (versions/<versión de Minecraft>). `sc.current` es ese nodo.
 plugins {
-    // Applies the right Loom flavour for the node's Minecraft version.
+    // Aplica la variante de Loom que corresponde a la versión de Minecraft del nodo.
     id("dev.kikugie.loom-back-compat")
-    id("com.modrinth.minotaur")
 }
 
 val minecraft = sc.current.version
-// Read project properties up here: inside task blocks `property()` resolves against the task.
+// Lee aquí las propiedades: dentro de bloques de tareas, `property()` se resuelve contra la tarea.
 val modId = property("mod.id") as String
 val modName = property("mod.name") as String
 val modVersion = property("mod.version") as String
@@ -23,10 +22,10 @@ val requiredJava: JavaVersion = when {
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraft")
-    // Mojang's official names on obfuscated versions; a no-op from 26.1 on.
+    // Nombres oficiales de Mojang en versiones ofuscadas; desde 26.1 no hace nada.
     loomx.applyMojangMappings()
 
-    // `mod*` configurations are aliased to plain ones on unobfuscated Loom.
+    // Las configuraciones `mod*` son alias de las normales en Loom no ofuscado.
     modImplementation("net.fabricmc:fabric-loader:${property("deps.fabric_loader")}")
     modImplementation("net.fabricmc.fabric-api:fabric-api:${property("deps.fabric_api")}")
 
@@ -36,62 +35,25 @@ dependencies {
 }
 
 loom {
-    // One `run/` folder for every version. Only the normal client/server: the game test run clears its folder.
+    // Una sola carpeta `run/` para todas las versiones. Solo cliente y servidor normales:
+    // la ejecución de las pruebas de cliente vacía su propia carpeta.
     runConfigs.matching { it.name == "client" || it.name == "server" }.configureEach {
         runDirectory = rootProject.file("run")
     }
 }
 
-// End-to-end tests that start the game, open an anvil and take screenshots:
-// `./gradlew :<version>:runClientGameTest` (opens a game window). Fabric's client game test API exists from 1.21.4.
+// Pruebas de extremo a extremo que arrancan el juego, abren un yunque y guardan capturas:
+// `./gradlew :<versión>:runClientGameTest` (abre una ventana del juego).
 if (sc.current.parsed >= "1.21.4") {
     fabricApi {
         configureTests {
             createSourceSet = true
-            modId = "enchantcalc-gametest"
+            modId = "incantamentum-gametest"
             enableGameTests = false
             enableClientGameTests = true
             eula = true
         }
     }
-}
-
-// Every Minecraft release this jar supports, for the Modrinth version tags.
-val minecraftReleases: List<String> = sc.properties.rawOrNull("mod", "mc_releases")
-    ?.asList().orEmpty().map { it.toString() }
-
-modrinth {
-    // A placeholder lets dry runs work without a token; real uploads need MODRINTH_TOKEN.
-    token = providers.environmentVariable("MODRINTH_TOKEN").orElse("dry-run")
-    projectId = property("publish.modrinth") as String
-    versionNumber = "$modVersion+$minecraft"
-    versionName = "$modVersion for Minecraft " +
-        if (minecraftReleases.size > 1) "${minecraftReleases.first()}–${minecraftReleases.last()}" else minecraft
-    versionType = "release"
-    uploadFile.set(loomx.modJar)
-    gameVersions.addAll(minecraftReleases)
-    loaders.add("fabric")
-    environment = "client_only"
-    changelog = provider { releaseNotes(rootProject.file("CHANGELOG.md"), modVersion) }
-    dependencies {
-        required.project("fabric-api")
-    }
-    // Nothing is uploaded unless `-Ppublish.dryRun=false` is passed.
-    debugMode = providers.gradleProperty("publish.dryRun").map(String::toBoolean).orElse(true)
-}
-
-/** The CHANGELOG.md section for [version]: from its `## version` heading up to the next heading. */
-fun releaseNotes(file: File, version: String): String {
-    if (!file.exists()) {
-        return "No changelog provided."
-    }
-    val lines = file.readLines()
-    val start = lines.indexOfFirst { it.startsWith("## $version") }
-    if (start < 0) {
-        return "No changelog provided."
-    }
-    val end = (start + 1 until lines.size).firstOrNull { lines[it].startsWith("## ") } ?: lines.size
-    return lines.subList(start + 1, end).joinToString("\n").trim()
 }
 
 java {
@@ -131,19 +93,19 @@ tasks {
         from(rootProject.file("LICENSE")) { rename { "${it}_$modId" } }
     }
 
-    // Writes this version's compile classpath to build/compile-classpath.txt, for `javap` API checks.
+    // Escribe la ruta de compilación de esta versión en build/compile-classpath.txt, para comprobaciones con `javap`.
     register("dumpClasspath") {
         group = "help"
-        description = "Writes the compile classpath of this Minecraft version to build/compile-classpath.txt"
+        description = "Escribe la ruta de compilación de esta versión de Minecraft en build/compile-classpath.txt"
         val cp = sourceSets.main.get().compileClasspath
         val out = layout.buildDirectory.file("compile-classpath.txt")
         doLast { out.get().asFile.writeText(cp.files.joinToString("\n")) }
     }
 
-    // Copies the release jar of this version into the root build/libs/<mod version>/ folder.
+    // Copia el JAR de la release de esta versión a build/libs/<versión del mod>/ en la raíz del proyecto.
     register<Copy>("buildAndCollect") {
         group = "build"
-        description = "Builds the release jar and copies it to build/libs/<mod version>/"
+        description = "Compila el JAR de la release y lo copia a build/libs/<versión del mod>/"
         from(loomx.modJar.flatMap { it.archiveFile })
         into(rootProject.layout.buildDirectory.dir("libs/$modVersion"))
     }

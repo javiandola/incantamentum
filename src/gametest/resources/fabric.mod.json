@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
-  "id": "enchantcalc-gametest",
+  "id": "incantamentum-gametest",
   "version": "1.0.0",
-  "name": "EnchantCalc Game Tests",
+  "name": "Incantamentum: pruebas de cliente",
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.enchantcalc.gui.EnchantCalcClientGameTest"
+      "com.incantamentum.gui.IncantamentumClientGameTest",
+      "com.incantamentum.gui.IncantamentumRegresionClientGameTest"
     ]
   },
   "depends": {
-    "enchantcalc": "*"
+    "incantamentum": "*"
   }
 }

@@ -3,25 +3,25 @@
   "id": "${id}",
   "version": "${version}",
   "name": "${name}",
-  "description": "Find the cheapest way to combine enchantments on your items",
+  "description": "Calculadora visual de encantamientos y optimizador del coste del yunque para Minecraft Java 26.3",
   "authors": [
-    "Wolftifact"
+    "Javier (javiandola)"
   ],
   "contact": {
-    "homepage": "https://modrinth.com/mod/enchant-calculator",
-    "sources": "https://github.com/bloker0000/enchantcalc",
-    "issues": "https://github.com/bloker0000/enchantcalc/issues"
+    "homepage": "https://github.com/javiandola/incantamentum",
+    "sources": "https://github.com/javiandola/incantamentum",
+    "issues": "https://github.com/javiandola/incantamentum/issues"
   },
   "license": "MIT",
-  "icon": "assets/enchantcalc/icon.png",
+  "icon": "assets/incantamentum/icon.png",
   "environment": "client",
   "entrypoints": {
     "client": [
-      "com.enchantcalc.EnchantCalc"
+      "com.incantamentum.Incantamentum"
     ]
   },
   "mixins": [
-    "enchantcalc.mixins.json"
+    "incantamentum.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=0.16.0",
