@@ -6,6 +6,11 @@ versions/*/build/
 gradle-app.setting
 !gradle/wrapper/gradle-wrapper.jar
 
+# Artefactos compilados o empaquetados que no se versionan
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+*.zip
+
 # Minecraft dev run folders (worlds, logs, screenshots, options)
 run/
 runs/
@@ -33,6 +38,8 @@ replay_*.log
 
 # Logs and scratch files
 *.log
+*.log.gz
+versions/*/logs/
 /build-*.txt
 images/*.zip
 

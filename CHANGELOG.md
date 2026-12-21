@@ -1,60 +1,120 @@
-# Changelog
+# Historial de cambios
 
-## 2.0.0 - 2026-09-23
+## 1.0.0 — 2026-12-21
 
-A complete rewrite: a new calculator, a new interface, and support for every Minecraft version from 1.21 to 26.3.
+Primera versión estable de **Incantamentum**, continuación no oficial de EnchantCalc 2.0.0 (MIT) con
+identidad propia, selector de niveles por encantamiento y todo en español de España. El motor de
+cálculo no ha cambiado: los cambios de esta versión son de identidad, interfaz, idioma,
+configuración, documentación y publicación.
 
-### Added
-- Support for Minecraft 1.21–1.21.1, 1.21.2–1.21.3, 1.21.4, 1.21.5, 1.21.6–1.21.8, 1.21.9–1.21.10, 1.21.11, 26.1–26.1.2, 26.2 and 26.3 (one jar per range).
-- The plan updates as soon as you pick an enchantment. There is no Calculate button any more.
-- Plans use the enchanted books you already have, including books with several enchantments and books that were combined before (their prior work penalty is counted). "My books" selects everything you have a book for, at the level of your best book, and leaves curses out.
-- The items for the current step are highlighted in your inventory, and the anvil slots show where each one goes: blue for the first slot, orange for the second.
-- Progress tracking: finished steps get a check mark and the next step is highlighted automatically.
-- The full list of steps with item icons, the cost of each step, and tooltips with every detail.
-- Plan for an enchanted book to combine several books into one before applying them.
-- Enchantments already on the item and its prior work penalty are taken into account.
-- In creative mode there is no "Too Expensive!" limit, and the plan knows it.
-- A compact layout with tabs for small windows and large GUI scales; the anvil moves aside to make room.
-- The panels can be hidden, and stay hidden until you show them again.
-- Your choices are remembered per item type, together with the mode, in `config/enchantcalc.json`.
-- The panels take their colours from your resource pack, so dark packs get dark panels.
-- Dutch translation.
+### Identidad y proyecto
 
-### Changed
-- The calculator now finds the cheapest order with an exact search, and never plans a step that costs 40 or more levels in survival. If no order fits, it tells you.
-- "Work" mode is now "Lowest penalty": it keeps the finished item's prior work penalty as low as possible.
-- Enchantment costs are read from the game, so modded and datapack enchantments cost what they really cost.
+- El mod pasa a llamarse **Incantamentum** (`incantamentum`, 1.0.0): paquete `com.incantamentum`,
+  punto de entrada `com.incantamentum.Incantamentum`, mixin `incantamentum`, recursos en
+  `assets/incantamentum` y claves de idioma `incantamentum.*`.
+- Icono y logotipo propios (libro abierto violeta con destello), sin reutilizar el logotipo de
+  EnchantCalc.
+- Compilación con Gradle Wrapper 9.7.1, Fabric Loom 1.18.2, Stonecutter 0.9.8, Java 25 y un único
+  nodo de Minecraft: **26.3**, con Fabric Loader 0.19.5 y Fabric API 0.161.0+26.3.
+- Se retira la integración de publicación en Modrinth (Minotaur, `publishModrinth` y su id de
+  proyecto). El flujo de GitHub Actions solo verifica: compila, pasa las pruebas unitarias y las
+  pruebas de cliente.
+- Documentación nueva en castellano: README, este historial, CREDITOS, CONTRIBUIR y la guía de
+  usuario de `docs/`.
 
-### Fixed
-- The game froze, sometimes for minutes, when planning eight or more enchantments.
-- Typing "e" in the search box closed the anvil, and number keys moved items around.
-- Modded enchantments were all treated as if they cost 1 level per level.
-- After leaving and rejoining a world, books in the inventory were no longer recognised, and enchantments from one server were shown on the next.
-- Enchantments picked for one item carried over to a different item that can't have them.
-- Plans ignored the item's existing prior work penalty and enchantments.
-- Clicking just above or below the enchantment list changed an entry that was scrolled out of view.
-- With GUI scale "Auto" the panels could end up off screen.
-- Clicking empty panel space while holding an item could throw the item out of the inventory.
+### Selector de niveles (variante 3, incluida en 1.0.0)
 
-## 1.0.1 - 2025-10-31
+- Una fila de dos alturas por encantamiento: nombre, nivel actual/máximo y una barra segmentada
+  numerada.
+- Clic en un segmento: elige ese nivel. La **×** borra la selección de ese encantamiento sin tocar
+  los encantamientos reales del objeto. Clic en el nombre, botón derecho, clic central y Mayús
+  mantienen los atajos anteriores.
+- Verde en los niveles previstos; azul en los que ya están en el objeto; gris sin seleccionar;
+  incompatibilidades y máximos existentes bloqueados y atenuados.
+- Niveles únicos (Afinidad acuática, Reparación…): clic activa o desactiva, y al estar al máximo se
+  iluminan igual que los demás.
+- Al alcanzar el nivel máximo, borde violeta continuo y halo suave **solo en el perímetro**: el
+  interior verde o azul conserva exactamente el mismo tono que con una selección parcial.
+- En niveles excepcionalmente altos de datapacks, barra continua con ajuste fino por los atajos, y
+  reconocimiento dinámico de los máximos.
+- Traducción `es_ES` integrada con 65 claves: ya no hace falta el paquete de traducción aparte.
 
-### Fixed
-- UI overhaul: Fixed all layout and interaction issues
-- Improved calculate button responsiveness and reliability
-- Lazy initialization for enchantment registry
+### Idioma
 
-### Improved
-- Dynamic panel sizing based on GUI scale
-- Better support for GUI scale x5
-- Better handling of enchanted books detection from inventory
+- `es_es.json` completo; `en_us.json` lleva el mismo castellano como respaldo deliberado para que la
+  interfaz propia se vea en castellano con cualquier idioma del juego.
+- Se retira la traducción neerlandesa (`nl_nl`), que no se iba a mantener.
+- Comentarios, mensajes de registro, pruebas de cliente y flujo de integración continua en
+  castellano.
 
-## 1.0.0 - 2025-10-23
+### Configuración
 
-### Added
-- Initial release
-- Enchantment calculator for anvil combinations
-- Three optimization modes: Levels, XP, and Work
-- Smart inventory book detection
-- Panels on anvil GUI for enchantment selection and combination steps
-- Support for enchantments from other mods
-- Full Minecraft 1.21.8 compatibility with Fabric
+- La configuración se guarda en `config/incantamentum.json`.
+- Al iniciar, si falta `config/incantamentum.json` y existe `config/enchantcalc.json`, se importan el
+  modo, la visibilidad y las selecciones recordadas. El archivo antiguo no se modifica ni se borra y
+  nunca se sobrescribe una configuración nueva. Un JSON inválido se descarta volviendo a los valores
+  predeterminados.
+
+### Pruebas
+
+- Pruebas unitarias nuevas: importación de la configuración antigua y regresión del casco de diamante
+  (27 niveles y 351 XP en modo «Menos niveles»).
+- Pruebas de cliente con el juego real: además del recorrido general del selector, se comprueban el
+  caso del casco, los colores (mismo verde en máximo y parcial, borde violeta solo en el máximo, azul
+  de lo existente), el nivel único, el botón «Limpiar», la falta de libros, los conflictos, los
+  nombres oficiales en Español (España), el diseño compacto y los textos en castellano.
+
+### Heredado de EnchantCalc 2.0.0
+
+Se conserva tal cual la funcionalidad de la base:
+
+- Búsqueda exacta del orden más económico, que nunca planifica un paso de 40 niveles o más en
+  supervivencia; si ningún orden cabe, lo indica.
+- Uso de los libros que ya tienes, incluidos los de varios encantamientos y los ya combinados.
+- Planificación para un libro encantado, para unir varios libros antes de aplicarlos.
+- Encantamientos existentes y penalización por usos previos del objeto como parte del plan.
+- Modo creativo sin límite de nivel.
+- Encantamientos de mods y datapacks con su coste y sus incompatibilidades reales.
+- Diseño compacto con pestañas, paneles ocultables, colores tomados del paquete de recursos y
+  elecciones recordadas por tipo de objeto.
+- Tres modos: Menos niveles, Menos XP y Menor penalización.
+
+---
+
+Las versiones anteriores son del proyecto original **EnchantCalc** (MIT, copyright (c) 2025
+EnchantCalc), de Wolftifact: <https://github.com/bloker0000/enchantcalc>. Se resumen aquí como
+historia; su código no es nuevo de Incantamentum.
+
+## 2.0.0 — 2026-09-23 (EnchantCalc)
+
+Reescritura completa: nueva calculadora, nueva interfaz y soporte para todas las versiones de
+Minecraft de 1.21 a 26.3 (un JAR por rango).
+
+- El plan se actualiza en cuanto eliges un encantamiento; desaparece el botón de calcular.
+- Planes con los libros que ya tienes, el botón «Mis libros», resaltado de los objetos del paso en
+  el inventario y en las ranuras del yunque, seguimiento del progreso y lista completa de pasos.
+- Planificación de libros encantados, respeto de los encantamientos y usos previos del objeto y
+  modo creativo sin límite.
+- Diseño compacto con pestañas, paneles ocultables, colores del paquete de recursos y elecciones
+  recordadas en `config/enchantcalc.json`.
+- Búsqueda exacta del orden más económico y costes leídos del juego (mods y datapacks).
+- Correcciones: congelaciones al planificar ocho o más encantamientos, cierre del yunque al escribir
+  la «e» en el buscador, teclas numéricas que movían objetos, encantamientos de mods tratados como
+  de coste 1, pérdida de libros reconocidos al volver a un mundo, selecciones que pasaban de un
+  objeto a otro, penalización previa ignorada, clics fuera de la lista, paneles fuera de pantalla
+  con escala «Automática» y objetos soltados al pulsar un hueco del panel.
+
+## 1.0.1 — 2025-10-31 (EnchantCalc)
+
+- Revisión de la interfaz: disposición e interacción corregidas.
+- Respuesta y fiabilidad del botón de calcular.
+- Inicialización diferida del registro de encantamientos.
+- Tamaño de panel dinámico según la escala de interfaz, mejor soporte de escala x5 y mejor detección
+  de libros encantados en el inventario.
+
+## 1.0.0 — 2025-10-23 (EnchantCalc)
+
+- Primera versión: calculadora de encantamientos para combinaciones en el yunque.
+- Tres modos de optimización (niveles, XP y usos previos), detección de libros en el inventario,
+  paneles en la interfaz del yunque, soporte de encantamientos de otros mods y compatibilidad con
+  Minecraft 1.21.8 en Fabric.
