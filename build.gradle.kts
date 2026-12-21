@@ -88,6 +88,13 @@ tasks {
         useJUnitPlatform()
     }
 
+    // Las pruebas de cliente de integración continua se ejecutan dentro de un Xvfb con pantalla de
+    // 1920x1080 que arranca el propio flujo de trabajo: se desactiva el Xvfb interno de Loom para no
+    // anidar servidores X. En un escritorio con pantalla este ajuste no cambia nada.
+    withType<net.fabricmc.loom.task.RunGameTask>().configureEach {
+        useXvfb.set(false)
+    }
+
     withType<Jar>().configureEach {
         inputs.property("mod_id", modId)
         from(rootProject.file("LICENSE")) { rename { "${it}_$modId" } }

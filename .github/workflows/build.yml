@@ -14,6 +14,7 @@ jobs:
   compilacion:
     name: Compilar y probar (Minecraft 26.3, Java 25)
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
 
@@ -27,7 +28,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
 
       - name: Compilar y ejecutar las pruebas unitarias
-        run: ./gradlew :26.3:build --stacktrace
+        timeout-minutes: 12
+        run: timeout --signal=KILL 10m ./gradlew :26.3:build --stacktrace
 
       - uses: actions/upload-artifact@v7
         with:
@@ -39,6 +41,7 @@ jobs:
     name: Pruebas de cliente con el juego real (Minecraft 26.3)
     needs: compilacion
     runs-on: ubuntu-24.04
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v7
 
@@ -49,9 +52,27 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v6
 
-      # Loom arranca el juego bajo xvfb en Linux, así que no hace falta pantalla.
+      # Xvfb con Mesa por software: sin libgl1-mesa-dri/libglx-mesa0 el cliente no encuentra un
+      # visual GLX y se queda colgado en lugar de fallar. El servidor X lo arranca el paso de las
+      # pruebas con una pantalla de 1920x1080; Loom ya no lanza el suyo (useXvfb = false en
+      # build.gradle.kts).
+      - name: Instalar Xvfb y Mesa (renderizado por software)
+        timeout-minutes: 8
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libgles2 libglu1-mesa mesa-utils \
+            libxi6 libxrandr2 libxrender1 libxtst6 libxinerama1 libxcursor1 libxxf86vm1 libflite1
+
       - name: Ejecutar las pruebas de cliente
-        run: ./gradlew :26.3:runClientGameTest --stacktrace
+        timeout-minutes: 25
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: "llvmpipe"
+          ALSOFT_DRIVERS: "null"
+        run: |
+          xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
+            timeout --signal=KILL 20m ./gradlew :26.3:runClientGameTest --stacktrace
 
       - uses: actions/upload-artifact@v7
         if: always()
