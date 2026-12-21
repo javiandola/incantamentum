@@ -13,8 +13,8 @@ import java.util.stream.Collectors;
 
 /** Left panel: the enchantments that fit the item, with a level picker per row. */
 final class EnchantPanel {
-    private static final int MIN_ROW = 16;
-    private static final int MAX_ROW = 20;
+    private static final int MIN_ROW = 26;
+    private static final int MAX_ROW = 30;
     private static final int HEADER = 16;
     private static final int SEARCH_TOP = 18;
     private static final int LIST_TOP = 37;
@@ -171,35 +171,88 @@ final class EnchantPanel {
         }
     }
 
-    private void renderRow(Canvas canvas, Row row, Rect r, boolean hovered) {
-        Theme theme = overlay.theme();
-        if (row.selected() > 0) {
-            canvas.fill(r, theme.rowSelected());
-        } else if (hovered && row.enabled()) {
-            canvas.fill(r, theme.rowHover());
-        }
-        if (!row.ownedLevels().isEmpty()) {
-            canvas.item(overlay.bookIcon(), r.x() + 1, r.y() + (r.height() - 16) / 2);
-        }
-        String level = levelLabel(row);
-        int levelWidth = canvas.font().width(level);
-        int textY = r.y() + (r.height() - 8) / 2;
-        int nameColor = !row.enabled() ? theme.textMuted() : row.info().curse() ? theme.curse() : theme.text();
-        canvas.textClipped(row.info().name().getString(), r.x() + 19, textY, r.width() - 26 - levelWidth, nameColor, false);
-        canvas.text(level, r.right() - 3 - levelWidth, textY, row.selected() > 0 ? theme.accentText() : theme.textMuted(), false);
+    private static Rect levelBar(Rect r, Row row) {
+        int bookSpace = row.ownedLevels().isEmpty() ? 0 : 16;
+        return new Rect(r.x() + 3 + bookSpace, r.y() + 14, r.width() - 22 - bookSpace, 11);
     }
 
-    private static String levelLabel(Row row) {
-        if (row.selected() > 0) {
-            return row.info().maxLevel() == 1 ? "✔" : EnchantInfo.levelName(row.selected()).getString();
+    private static Rect clearLevel(Rect r) {
+        return new Rect(r.right() - 16, r.y() + 14, 13, 11);
+    }
+
+    private void renderRow(Canvas canvas, Row row, Rect r, boolean hovered) {
+        Theme theme = overlay.theme();
+        if (hovered && row.enabled()) {
+            canvas.fill(r, theme.rowHover());
         }
-        if (row.maxed()) {
-            return "✔";
+        int nameX = r.x() + 3;
+        if (!row.ownedLevels().isEmpty()) {
+            // Reserve the icon's full width and height: the bar starts after it.
+            canvas.item(overlay.bookIcon(), r.x() + 1, r.y());
+            nameX = r.x() + 19;
         }
-        if (row.conflict() != null || row.info().maxLevel() == 1) {
-            return "";
+        int max = row.info().maxLevel();
+        int existing = Math.min(row.existing(), max);
+        int selected = Math.min(Math.max(row.selected(), existing), max);
+        String level = selected + "/" + max;
+        int levelWidth = canvas.font().width(level);
+        int nameColor = !row.enabled() ? theme.textMuted() : row.info().curse() ? theme.curse() : theme.text();
+        canvas.textClipped(row.info().name().getString(), nameX, r.y() + 2,
+            Math.max(0, r.right() - nameX - 7 - levelWidth), nameColor, false);
+        canvas.text(level, r.right() - 3 - levelWidth, r.y() + 2,
+            row.selected() > 0 ? theme.accentText() : theme.textMuted(), false);
+
+        Rect bar = levelBar(r, row);
+        if (max > 0 && bar.width() > 0) {
+            int empty = Theme.blend(theme.well(), theme.shadow(), 0.26);
+            int applied = Theme.blend(theme.well(), 0xFF2868A4, 0.90);
+            int planned = Theme.blend(theme.well(), 0xFF28783A, 0.90);
+            if (!row.enabled()) {
+                applied = Theme.blend(applied, theme.well(), 0.45);
+                planned = Theme.blend(planned, theme.well(), 0.65);
+            }
+            // A completed bar gets a single violet halo, including one-level
+            // enchantments and items that already have their maximum level.
+            boolean complete = selected == max;
+            if (complete) {
+                // Glow is perimeter-only: keep the original green and blue fills unchanged.
+                // One GUI pixel of soft halo: fits inside every row, away from ×.
+                canvas.outline(new Rect(bar.x() - 1, bar.y() - 1,
+                    bar.width() + 2, bar.height() + 2), 0x88A15DE9);
+            }
+            if (LevelPicker.segmented(bar.width(), max)) {
+                for (int i = 1; i <= max; i++) {
+                    int left = bar.x() + LevelPicker.boundary(bar.width(), max, i - 1);
+                    int right = bar.x() + LevelPicker.boundary(bar.width(), max, i);
+                    Rect segment = new Rect(left, bar.y(), right - left, bar.height());
+                    canvas.fill(segment, i <= existing ? applied : i <= selected ? planned : empty);
+                    canvas.outline(segment, theme.shadow());
+                    String label = Integer.toString(i);
+                    canvas.textCentered(label, left + segment.width() / 2, bar.y() + 1,
+                        i <= selected ? 0xFFFFFFFF : theme.text(), i <= selected);
+                }
+            } else {
+                canvas.fill(bar, empty);
+                int filled = LevelPicker.boundary(bar.width(), max, selected);
+                if (filled > 0) {
+                    canvas.fill(bar.x(), bar.y(), bar.x() + filled, bar.bottom(), planned);
+                }
+                int already = LevelPicker.boundary(bar.width(), max, existing);
+                if (already > 0) {
+                    canvas.fill(bar.x(), bar.y(), bar.x() + already, bar.bottom(), applied);
+                }
+                canvas.outline(bar, theme.shadow());
+            }
+            if (complete) {
+                // Continuous bright rim over the full bar, not over the level text.
+                canvas.outline(bar, 0xFFC795FF);
+            }
         }
-        return EnchantInfo.levelName(row.info().maxLevel()).getString();
+        Rect clear = clearLevel(r);
+        canvas.fill(clear, row.selected() > 0 ? theme.panel() : theme.well());
+        canvas.outline(clear, theme.shadow());
+        canvas.textCentered("×", clear.x() + clear.width() / 2, clear.y() + 1,
+            row.selected() > 0 ? theme.text() : theme.textMuted(), false);
     }
 
     private Component emptyMessage() {
@@ -232,11 +285,15 @@ final class EnchantPanel {
                 .collect(Collectors.joining(", "));
             lines.add(Text.tr("enchant.owned", levels).withStyle(ChatFormatting.GREEN));
         }
+        if (row.existing() > 0) {
+            lines.add(Text.tr("enchant.bar_existing").withStyle(ChatFormatting.BLUE));
+        }
         if (row.conflict() != null) {
             lines.add(Text.tr(row.onItem() ? "enchant.conflict_item" : "enchant.conflict", row.conflict().name())
                 .withStyle(ChatFormatting.RED));
         } else if (!row.maxed()) {
             lines.add(Component.empty());
+            lines.add(Text.tr("enchant.bar_controls").withStyle(ChatFormatting.GRAY));
             lines.add(Text.tr("enchant.controls").withStyle(ChatFormatting.DARK_GRAY));
             lines.add(Text.tr("enchant.controls_shift").withStyle(ChatFormatting.DARK_GRAY));
         }
@@ -257,7 +314,21 @@ final class EnchantPanel {
         }
         Row row = rowAt(x, y);
         if (row != null && row.enabled() && button != MouseButton.OTHER) {
-            int level = nextLevel(row, button, shift);
+            int index = (int) ((y - inner.y() + scroll.offset()) / row());
+            int width = inner.width() - (content > inner.height() ? ScrollState.BAR_WIDTH : 0);
+            Rect r = new Rect(inner.x(), inner.y() + index * row() - scroll.offset(), width, row());
+            // The scrollbar is never an enchantment control.
+            if (!r.contains(x, y)) return true;
+            Rect bar = levelBar(r, row);
+            int level;
+            if (button == MouseButton.LEFT && !shift && clearLevel(r).contains(x, y)) {
+                level = 0;
+            } else if (button == MouseButton.LEFT && !shift && bar.contains(x, y)) {
+                int clicked = LevelPicker.at(x - bar.x(), bar.width(), row.info().maxLevel());
+                level = LevelPicker.choose(clicked, row.selected(), row.existing(), row.info().maxLevel());
+            } else {
+                level = nextLevel(row, button, shift);
+            }
             if (level != row.selected()) {
                 overlay.setLevel(row.info(), level);
                 overlay.playClick();
@@ -272,10 +343,23 @@ final class EnchantPanel {
         for (int i = 0; i < rows.size(); i++) {
             if (rows.get(i).info().id().equals(id)) {
                 scroll.reveal(i * row(), (i + 1) * row(), rows.size() * row(), inner.height());
-                return new Rect(inner.x(), inner.y() + i * row() - scroll.offset(), inner.width() - ScrollState.BAR_WIDTH, row());
+                int width = inner.width() - (rows.size() * row() > inner.height() ? ScrollState.BAR_WIDTH : 0);
+                return new Rect(inner.x(), inner.y() + i * row() - scroll.offset(), width, row());
             }
         }
         return null;
+    }
+
+    Rect levelBarRect(String id) {
+        Rect r = rowRect(id);
+        if (r == null) return null;
+        return rows.stream().filter(row -> row.info().id().equals(id))
+            .findFirst().map(row -> levelBar(r, row)).orElse(null);
+    }
+
+    Rect clearLevelRect(String id) {
+        Rect r = rowRect(id);
+        return r == null ? null : clearLevel(r);
     }
 
     private Row rowAt(double x, double y) {

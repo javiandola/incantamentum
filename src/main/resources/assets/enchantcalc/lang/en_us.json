@@ -60,5 +60,8 @@
   "enchantcalc.step.missing": "You don't have this book yet",
   "enchantcalc.step.done": "Done",
   "enchantcalc.step.ready": "Both items are in place: take the result",
-  "enchantcalc.step.click": "Click to highlight this step's items"
+  "enchantcalc.step.click": "Click to highlight this step's items",
+  "enchantcalc.button.clear_short": "Clear",
+  "enchantcalc.enchant.bar_controls": "Click a level on the bar; × clears your choice.",
+  "enchantcalc.enchant.bar_existing": "Blue: already on this item. Green: planned."
 }

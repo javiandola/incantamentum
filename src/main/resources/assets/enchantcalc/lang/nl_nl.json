@@ -60,5 +60,8 @@
   "enchantcalc.step.missing": "Dit boek heb je nog niet",
   "enchantcalc.step.done": "Gedaan",
   "enchantcalc.step.ready": "Beide voorwerpen liggen klaar: pak het resultaat",
-  "enchantcalc.step.click": "Klik om de voorwerpen voor deze stap te markeren"
+  "enchantcalc.step.click": "Klik om de voorwerpen voor deze stap te markeren",
+  "enchantcalc.button.clear_short": "Wissen",
+  "enchantcalc.enchant.bar_controls": "Klik op een niveau in de balk; × wist je keuze.",
+  "enchantcalc.enchant.bar_existing": "Blauw: al op dit voorwerp. Groen: gepland."
 }

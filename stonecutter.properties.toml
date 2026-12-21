@@ -3,7 +3,7 @@
 
 mod.id = "enchantcalc"
 mod.name = "EnchantCalc"
-mod.version = "2.0.0"
+mod.version = "2.0.0-selector.3"
 mod.group = "com.enchantcalc"
 
 # Modrinth project ID (https://modrinth.com/mod/enchant-calculator), used by the publishing tasks.

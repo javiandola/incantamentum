@@ -158,7 +158,7 @@ public final class AnvilOverlay {
             .bounds(enchant.x(), footer, half, 18)
             .tooltip(Tooltip.create(Text.tr("button.use_owned.tooltip")))
             .build());
-        clearButton = add(Button.builder(Text.tr("button.clear"), button -> clearSelection())
+        clearButton = add(Button.builder(Text.tr("button.clear_short"), button -> clearSelection())
             .bounds(enchant.x() + half + 4, footer, enchant.width() - half - 4, 18)
             .tooltip(Tooltip.create(Text.tr("button.clear.tooltip")))
             .build());

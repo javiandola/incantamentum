@@ -62,6 +62,18 @@ public final class EnchantCalcClientGameTest implements FabricClientGameTest {
             clickRow(context, "minecraft:knockback", false);
             check(context.computeOnClient(client -> level("minecraft:sharpness")) == 5, "Sharpness V selected");
             check(context.computeOnClient(client -> level("minecraft:knockback")) == 1, "Knockback I selected");
+            // The new bar chooses a level directly and the × control clears it.
+            clickLevel(context, "minecraft:sharpness", 3, 5);
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 3, "bar selects Sharpness III");
+            Rect clear = context.computeOnClient(client -> overlay().enchantPanel().clearLevelRect("minecraft:sharpness"));
+            click(context, clear.x() + clear.width() / 2, clear.y() + clear.height() / 2, LEFT);
+            context.waitTicks(1);
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 0, "bar clears selection");
+            clickLevel(context, "minecraft:sharpness", 5, 5);
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 5, "bar jumps to Sharpness V");
+            clickLevel(context, "minecraft:smite", 5, 5);
+            check(context.computeOnClient(client -> level("minecraft:smite")) == 0, "bar respects conflicts");
+
             // Smite conflicts with Sharpness, so clicking it must do nothing.
             clickRow(context, "minecraft:smite", false);
             check(context.computeOnClient(client -> level("minecraft:smite")) == 0, "Smite blocked by Sharpness");
@@ -254,10 +266,19 @@ public final class EnchantCalcClientGameTest implements FabricClientGameTest {
         if (shift) {
             context.getInput().holdShift();
         }
-        click(context, row.x() + row.width() / 2, row.y() + row.height() / 2, button);
+        click(context, row.x() + row.width() / 2, row.y() + 6, button);
         if (shift) {
             context.getInput().releaseShift();
         }
+        context.waitTicks(1);
+    }
+
+    private static void clickLevel(ClientGameTestContext context, String id, int wanted, int max) {
+        Rect bar = context.computeOnClient(client -> overlay().enchantPanel().levelBarRect(id));
+        check(bar != null, "level bar for " + id);
+        int x = bar.x() + (LevelPicker.boundary(bar.width(), max, wanted - 1)
+            + LevelPicker.boundary(bar.width(), max, wanted)) / 2;
+        click(context, x, bar.y() + bar.height() / 2, LEFT);
         context.waitTicks(1);
     }
 
