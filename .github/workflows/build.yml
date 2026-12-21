@@ -62,7 +62,8 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             xvfb libgl1-mesa-dri libglx-mesa0 libgl1 libegl1 libgles2 libglu1-mesa mesa-utils \
-            libxi6 libxrandr2 libxrender1 libxtst6 libxinerama1 libxcursor1 libxxf86vm1 libflite1
+            libxi6 libxrandr2 libxrender1 libxtst6 libxinerama1 libxcursor1 libxxf86vm1 libflite1 \
+            mesa-vulkan-drivers libvulkan1
 
       - name: Ejecutar las pruebas de cliente
         timeout-minutes: 25
@@ -70,6 +71,10 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: "llvmpipe"
           ALSOFT_DRIVERS: "null"
+          # SDL3 pide un framebuffer sRGB que Xvfb + Mesa por software no ofrecen; con «skip»
+          # Mesa elige el visual que sí existe y el cliente arranca (es el fallo que dejaba
+          # colgado el trabajo: «Couldn't find matching GLX visual»).
+          SDL_OPENGL_FORCE_SRGB_FRAMEBUFFER: "skip"
         run: |
           xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" \
             timeout --signal=KILL 20m ./gradlew :26.3:runClientGameTest --stacktrace
