@@ -1,6 +1,6 @@
 package com.incantamentum.gui;
 
-/** An axis-aligned screen rectangle in GUI pixels. */
+/** Un rectángulo de pantalla alineado con los ejes, en píxeles de interfaz. */
 public record Rect(int x, int y, int width, int height) {
     public int right() {
         return x + width;
@@ -19,22 +19,22 @@ public record Rect(int x, int y, int width, int height) {
     }
 
     /**
-     * A row height between {@code min} and {@code max} at which a bordered list area (1px border) holds a
-     * whole number of rows, so no row is cut off and little space is left over.
-     */
+             * Una altura de fila entre {@code min} y {@code max} con la que un área de lista con borde de
+             * 1 px contiene un número entero de filas, sin cortar ninguna y con poco espacio sobrante.
+             */
     public static int rowHeight(Rect list, int min, int max) {
         int inside = list.height() - 2;
         int rows = Math.max(1, inside / min);
         return Math.clamp(inside / rows, min, max);
     }
 
-    /** Shrinks a bordered list area (1px border) so its inside holds a whole number of rows. */
+    /** Encoge un área de lista con borde de 1 px para que su interior contenga filas completas. */
     public static Rect wholeRows(Rect list, int rowHeight) {
         int rows = Math.max(1, (list.height() - 2) / rowHeight);
         return new Rect(list.x(), list.y(), list.width(), rows * rowHeight + 2);
     }
 
-    /** The part of this rectangle from {@code top} pixels below its top edge down to {@code bottomGap} above its bottom. */
+    /** La parte de este rectángulo desde {@code top} píxeles bajo su borde superior hasta {@code bottomGap} sobre el inferior. */
     public Rect band(int top, int bottomGap) {
         return new Rect(x, y + top, width, Math.max(0, height - top - bottomGap));
     }

@@ -43,13 +43,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/** Adds Incantamentum to one anvil screen: the panels, their widgets, input handling and the plan state. */
+/** Añade Incantamentum a una pantalla de yunque: los paneles, sus controles, la entrada y el estado del plan. */
 public final class AnvilOverlay {
     private static AnvilOverlay current;
 
     private enum Tab { ENCHANTMENTS, PLAN }
 
-    /** Inputs of the plan being shown, to know when to plan again. */
+    /** Entradas del plan que se está mostrando, para saber cuándo hay que volver a planificar. */
     private record PlanKey(Target target, Map<EnchantInfo, Integer> wanted, List<Books.Owned> owned, Mode mode, boolean creative) {
     }
 
@@ -59,7 +59,7 @@ public final class AnvilOverlay {
     private final EnchantPanel enchantPanel = new EnchantPanel(this);
     private final PlanPanel planPanel = new PlanPanel(this);
     private final List<AbstractWidget> widgets = new ArrayList<>();
-    // Never static: from 26.1 an ItemStack can only be made once a world's registries are loaded.
+    // Nunca estático: desde 26.1 un ItemStack solo se puede crear con los registros del mundo ya cargados.
     private final ItemStack bookIcon = new ItemStack(Items.ENCHANTED_BOOK);
 
     private Theme theme;
@@ -75,7 +75,7 @@ public final class AnvilOverlay {
     private int requestId;
     private int focusedStep = -1;
     private int lastCurrent = Integer.MIN_VALUE;
-    // One bit per mouse button whose last press the overlay handled; see onRelease.
+    // Un bit por botón del ratón cuya última pulsación atendió el panel; ver onRelease.
     private int ownPresses;
     private boolean relayoutPending;
     private boolean closed;
@@ -92,7 +92,7 @@ public final class AnvilOverlay {
         this.menu = screen.getMenu();
     }
 
-    /** Fabric {@code ScreenEvents.AFTER_INIT} listener; runs on every (re)initialisation of a screen. */
+    /** Oyente de {@code ScreenEvents.AFTER_INIT} de Fabric; se ejecuta en cada (re)inicialización de una pantalla. */
     public static void onScreenInit(Minecraft minecraft, Screen screen, int width, int height) {
         if (!(screen instanceof AnvilScreen anvil)) {
             return;
@@ -115,7 +115,7 @@ public final class AnvilOverlay {
         layout = Layout.compute(screen.width, frame.incantamentum$getLeftPos(), frame.incantamentum$getTopPos(),
             frame.incantamentum$getImageWidth(), frame.incantamentum$getImageHeight(), config.visible);
         if (layout.shift() != 0) {
-            // Move the anvil window aside; its own widgets were placed for the centred window.
+            // Desplaza la ventana del yunque: sus controles se colocaron para la ventana centrada.
             frame.incantamentum$setLeftPos(frame.incantamentum$getLeftPos() + layout.shift());
             for (AbstractWidget widget : Screens.getWidgets(screen)) {
                 widget.setX(widget.getX() + layout.shift());
@@ -126,7 +126,7 @@ public final class AnvilOverlay {
         ownedButton = null;
         clearButton = null;
         modeButton = null;
-        // Added first so the panels are drawn under their buttons (and under the anvil's slot items).
+        // Se añade primero para que los paneles se dibujen bajo sus botones (y bajo los objetos de las ranuras).
         add(new OverlayWidget(this));
         if (layout.visible()) {
             createWidgets();
@@ -190,7 +190,7 @@ public final class AnvilOverlay {
         ScreenEvents.afterTick(screen).register(ticked -> tick());
         ScreenMouseEvents.allowMouseScroll(screen).register((s, x, y, horizontal, vertical) -> !onScroll(x, y, vertical));
         //? if >=1.21.9 {
-        // Shift is read from the keyboard, like Screen.hasShiftDown() in older versions.
+        // La tecla Mayús se lee del teclado, como Screen.hasShiftDown() en versiones anteriores.
         ScreenMouseEvents.allowMouseClick(screen).register((s, event) ->
             !onClick(event.x(), event.y(), event.button(), Minecraft.getInstance().hasShiftDown()));
         ScreenMouseEvents.allowMouseRelease(screen).register((s, event) -> !onRelease(event.button()));
@@ -202,7 +202,7 @@ public final class AnvilOverlay {
         *///?}
     }
 
-    // ---------------------------------------------------------------- state
+    // ---------------------------------------------------------------- estado
 
     private void tick() {
         if (closed) {
@@ -236,7 +236,7 @@ public final class AnvilOverlay {
         updateWidgets();
     }
 
-    /** Plans for a new item when one is put in the first slot, but not while the player works through the plan. */
+    /** Planifica un objeto nuevo al ponerlo en la primera ranura, pero no mientras el jugador ejecuta el plan. */
     private void updateTarget() {
         ItemStack first = menu.getSlot(AnvilMenu.INPUT_SLOT).getItem();
         if (first.isEmpty()) {
@@ -283,7 +283,7 @@ public final class AnvilOverlay {
         Mode mode = config.mode;
         boolean sameIntent = planKey != null && planKey.target() == target && planKey.wanted().equals(wanted)
             && planKey.mode() == mode && planKey.creative() == creative;
-        // Once the player has started, inventory changes are the plan being carried out: keep it.
+        // Cuando el jugador ya ha empezado, los cambios de inventario son el plan en marcha: se conserva.
         if (sameIntent && (planKey.owned().equals(owned) || (progress != null && progress.started()))) {
             return;
         }
@@ -307,7 +307,7 @@ public final class AnvilOverlay {
         }
         planning = false;
         if (error != null) {
-            Incantamentum.LOGGER.error("Incantamentum could not plan this item", error);
+            Incantamentum.LOGGER.error("Incantamentum no pudo planificar este objeto", error);
             view = null;
             return;
         }
@@ -316,7 +316,7 @@ public final class AnvilOverlay {
         lastCurrent = Integer.MIN_VALUE;
     }
 
-    /** Selected enchantments that can still be added, at their chosen level. */
+    /** Encantamientos seleccionados que aún se pueden añadir, en el nivel elegido. */
     Map<EnchantInfo, Integer> wanted() {
         Map<EnchantInfo, Integer> out = new LinkedHashMap<>();
         if (target == null) {
@@ -349,7 +349,7 @@ public final class AnvilOverlay {
         return levels;
     }
 
-    // ---------------------------------------------------------------- actions
+    // ---------------------------------------------------------------- acciones
 
     void setLevel(EnchantInfo info, int level) {
         if (target == null) {
@@ -365,7 +365,7 @@ public final class AnvilOverlay {
         selectionChanged();
     }
 
-    /** Selects every enchantment the player has a book for, at the level of their best book. Curses are left out. */
+    /** Selecciona todo encantamiento del que el jugador tenga libro, al nivel de su mejor libro. Sin maldiciones. */
     private void useOwnedBooks() {
         if (target == null) {
             return;
@@ -380,7 +380,7 @@ public final class AnvilOverlay {
             if (level <= target.existingLevel(info) || target.conflictOnItem(info) != null) {
                 continue;
             }
-            // An enchantment that is already selected goes back to the level of the book.
+            // Un encantamiento ya seleccionado vuelve al nivel del libro.
             if (chosen.containsKey(info) || chosen.keySet().stream().allMatch(other -> other.compatibleWith(info))) {
                 chosen.put(info, level);
             }
@@ -427,7 +427,7 @@ public final class AnvilOverlay {
     private void toggleVisible() {
         config.visible = !config.visible;
         config.markDirty();
-        // Rebuilding the screen from inside its own click handling is unsafe; wait for the next tick.
+        // Reconstruir la pantalla desde su propio manejo de clic no es seguro: se espera al siguiente ciclo.
         relayoutPending = true;
     }
 
@@ -477,7 +477,7 @@ public final class AnvilOverlay {
         }
     }
 
-    // ---------------------------------------------------------------- input
+    // ---------------------------------------------------------------- entrada
 
     private boolean showsEnchantments() {
         return layout.visible() && (!layout.compact() || tab == Tab.ENCHANTMENTS);
@@ -487,9 +487,9 @@ public final class AnvilOverlay {
         return layout.visible() && (!layout.compact() || tab == Tab.PLAN);
     }
 
-    /** Returns whether the click was ours, which stops the anvil from handling it (and its release). */
+    /** Devuelve si el clic era nuestro, lo que impide que el yunque lo atienda (y que atienda suelta el botón). */
     private boolean onClick(double x, double y, int rawButton, boolean shift) {
-        // A new press also ends a drag whose release never arrived.
+        // Una pulsación nueva también termina un arrastre cuyo soltar nunca llegó.
         enchantPanel.stopDrag();
         planPanel.stopDrag();
         boolean ours = handleClick(x, y, MouseButton.of(rawButton), shift);
@@ -499,9 +499,9 @@ public final class AnvilOverlay {
     }
 
     /**
-     * Ends scrollbar drags, and returns whether the release belongs to a press the overlay handled. The anvil
-     * never saw that press, and given only the release while an item is on the cursor it drops the item.
-     */
+             * Termina los arrastres de barra y devuelve si el soltar corresponde a una pulsación que atendió
+             * el panel. El yunque no vio esa pulsación y, con solo el soltar y un objeto en el cursor, lo suelta.
+             */
     private boolean onRelease(int rawButton) {
         if (MouseButton.of(rawButton) == MouseButton.LEFT) {
             enchantPanel.stopDrag();
@@ -554,7 +554,7 @@ public final class AnvilOverlay {
                 return false;
             }
         }
-        // Swallow clicks on empty panel space, or the anvil would treat them as clicks outside its window.
+        // Se tragan los clics en huecos vacíos del panel, o el yunque los tomaría por clics fuera de su ventana.
         return layout.contains(x, y);
     }
 
@@ -571,7 +571,7 @@ public final class AnvilOverlay {
         return layout.contains(x, y);
     }
 
-    // While the search box has focus, keys go to it so that e.g. "E" types instead of closing the anvil.
+    // Con el buscador enfocado, las teclas van a él: la «E» escribe en vez de cerrar el yunque.
     //? if >=1.21.9 {
     private boolean onKey(KeyEvent event) {
         if (search == null || !search.visible || !search.isFocused() || event.isEscape() || event.isCycleFocus()) {
@@ -602,7 +602,7 @@ public final class AnvilOverlay {
         return null;
     }
 
-    // ---------------------------------------------------------------- rendering
+    // ---------------------------------------------------------------- dibujo
 
     void render(Canvas canvas, int mouseX, int mouseY) {
         if (closed || layout == null) {
@@ -612,7 +612,7 @@ public final class AnvilOverlay {
             renderCollapsedTab(canvas, mouseX, mouseY);
             return;
         }
-        // Container screens pass no drag events on, so a scrollbar drag follows the mouse from here.
+        // Las pantallas de contenedor no pasan eventos de arrastre: el arrastre de la barra sigue al ratón desde aquí.
         enchantPanel.updateDrag(mouseY);
         planPanel.updateDrag(mouseY);
         renderSlotHighlights(canvas);
@@ -658,7 +658,7 @@ public final class AnvilOverlay {
         canvas.textCentered(text, rect.x() + rect.width() / 2, rect.y() + 4, selected ? theme.text() : theme.textMuted(), false);
     }
 
-    /** Colours the anvil slots and the inventory slots holding the items for the current step. */
+    /** Colorea las ranuras del yunque y del inventario que tienen los objetos del paso actual. */
     private void renderSlotHighlights(Canvas canvas) {
         PlanView.Step step = step(activeStep());
         if (step == null || progress == null) {
@@ -693,9 +693,9 @@ public final class AnvilOverlay {
         canvas.outline(new Rect(x - 1, y - 1, 18, 18), color);
     }
 
-    // ---------------------------------------------------------------- accessors for the panels and game tests
+    // ---------------------------------------------------------------- accesores para los paneles y las pruebas de cliente
 
-    /** The overlay of the open anvil screen, if any. */
+    /** El panel de la pantalla de yunque abierta, si la hay. */
     static AnvilOverlay current() {
         return current;
     }
@@ -756,7 +756,7 @@ public final class AnvilOverlay {
         return Minecraft.getInstance().player != null ? Minecraft.getInstance().player.experienceLevel : 0;
     }
 
-    /** The step being shown: the one the player clicked, otherwise the first one still to do. */
+    /** El paso que se muestra: el que pulsó el jugador o, si no, el primero que queda por hacer. */
     int activeStep() {
         if (view == null) {
             return -1;
@@ -771,7 +771,7 @@ public final class AnvilOverlay {
         return view != null && index >= 0 && index < view.steps().size() ? view.steps().get(index) : null;
     }
 
-    /** Whether both anvil slots hold the right items for the active step. */
+    /** Si las dos ranuras del yunque tienen los objetos correctos del paso activo. */
     boolean inputsReady() {
         PlanView.Step step = step(activeStep());
         return step != null && progress != null

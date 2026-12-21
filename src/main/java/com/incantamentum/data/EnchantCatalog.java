@@ -16,8 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Every enchantment in the current world. Enchantments are data-driven, so the list is rebuilt for
- * each world or server (their registry objects differ per connection).
+ * Todos los encantamientos del mundo actual. Los encantamientos son datos, así que la lista se
+ * reconstruye para cada mundo o servidor (sus objetos de registro cambian en cada conexión).
  */
 public final class EnchantCatalog {
     private static EnchantCatalog cached;
@@ -35,7 +35,7 @@ public final class EnchantCatalog {
         }
     }
 
-    /** The catalog for the world the player is in, or {@code null} outside a world. */
+    /** El catálogo del mundo en el que está el jugador, o {@code null} fuera de un mundo. */
     public static EnchantCatalog current() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
@@ -49,7 +49,7 @@ public final class EnchantCatalog {
         return cached;
     }
 
-    /** Drops the cache; called when leaving or joining a world. */
+    /** Vacía la caché; se llama al salir de un mundo o al entrar en otro. */
     public static void invalidate() {
         cached = null;
         cachedFor = null;
@@ -62,7 +62,7 @@ public final class EnchantCatalog {
             list.add(new EnchantInfo(holder, holder.getRegisteredName(), enchantment.description(),
                 enchantment.getMaxLevel(), enchantment.getAnvilCost(), holder.is(EnchantmentTags.CURSE)));
         });
-        // Curses last, the rest alphabetically by their name in the current language.
+        // Las maldiciones al final; el resto, por orden alfabético de su nombre en el idioma actual.
         list.sort(Comparator.comparing(EnchantInfo::curse)
             .thenComparing(info -> info.name().getString(), String.CASE_INSENSITIVE_ORDER));
         Incantamentum.LOGGER.debug("Loaded {} enchantments", list.size());
@@ -73,7 +73,7 @@ public final class EnchantCatalog {
         return all;
     }
 
-    /** Looks an enchantment up by holder, falling back to its id for holders from another registry snapshot. */
+    /** Busca un encantamiento por su titular, con el id como respaldo para titulares de otra instantánea del registro. */
     public EnchantInfo get(Holder<Enchantment> holder) {
         EnchantInfo info = byHolder.get(holder);
         return info != null ? info : byId.get(holder.getRegisteredName());

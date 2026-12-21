@@ -4,7 +4,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-/** Window position and size of a container screen. These fields have the same names in every supported version. */
+/** Posición y tamaño de la ventana de una pantalla de contenedor. Estos campos se llaman igual en la versión soportada. */
 @Mixin(AbstractContainerScreen.class)
 public interface AbstractContainerScreenAccessor {
     @Accessor("leftPos")

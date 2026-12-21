@@ -28,11 +28,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Starts the game, opens a real anvil with a sword and some books, drives the overlay with the mouse
- * and keyboard, and takes screenshots of each layout ({@code build/run/clientGameTest/screenshots}).
+ * Arranca el juego, abre un yunque real con una espada y varios libros, maneja el panel con ratón y
+ * teclado y guarda una captura de cada diseño ({@code build/run/clientGameTest/screenshots}).
  */
 public final class IncantamentumClientGameTest implements FabricClientGameTest {
-    // GLFW and SDL (26.3+) number mouse buttons differently; the constant is right for each version.
+    // GLFW y SDL (26.3+) numeran los botones del ratón de forma distinta; la constante vale para cada versión.
     private static final int LEFT = InputConstants.MOUSE_BUTTON_LEFT;
     private static final int RIGHT = InputConstants.MOUSE_BUTTON_RIGHT;
 
@@ -47,70 +47,70 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
             /*singleplayer.getClientWorld().waitForChunksRender();
             *///?}
 
-            // 1920x1080 at automatic GUI scale leaves room for a panel on each side of the anvil.
+            // 1920x1080 con escala de interfaz automática deja sitio para un panel a cada lado del yunque.
             context.getInput().resizeWindow(1920, 1080);
             context.waitTicks(2);
             openAnvil(singleplayer);
             context.waitForScreen(AnvilScreen.class);
             context.waitFor(client -> overlay() != null && overlay().target() != null);
-            check(!context.computeOnClient(client -> overlay().layout().compact()), "wide layout at 1920x1080");
+            check(!context.computeOnClient(client -> overlay().layout().compact()), "diseño ancho a 1920x1080");
             context.takeScreenshot("wide_start");
 
-            // Real clicks: Shift-click selects the max level, a click raises the level by one.
+            // Clics reales: Mayús + clic elige el nivel máximo y un clic sube el nivel de uno en uno.
             clickRow(context, "minecraft:sharpness", true);
             clickRow(context, "minecraft:unbreaking", true);
             clickRow(context, "minecraft:knockback", false);
-            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 5, "Sharpness V selected");
-            check(context.computeOnClient(client -> level("minecraft:knockback")) == 1, "Knockback I selected");
-            // The new bar chooses a level directly and the × control clears it.
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 5, "Filo V seleccionado");
+            check(context.computeOnClient(client -> level("minecraft:knockback")) == 1, "Empuje I seleccionado");
+            // La barra nueva elige un nivel directamente y el control × lo borra.
             clickLevel(context, "minecraft:sharpness", 3, 5);
-            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 3, "bar selects Sharpness III");
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 3, "la barra elige Filo III");
             Rect clear = context.computeOnClient(client -> overlay().enchantPanel().clearLevelRect("minecraft:sharpness"));
             click(context, clear.x() + clear.width() / 2, clear.y() + clear.height() / 2, LEFT);
             context.waitTicks(1);
-            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 0, "bar clears selection");
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 0, "la barra borra la selección");
             clickLevel(context, "minecraft:sharpness", 5, 5);
-            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 5, "bar jumps to Sharpness V");
+            check(context.computeOnClient(client -> level("minecraft:sharpness")) == 5, "la barra salta a Filo V");
             clickLevel(context, "minecraft:smite", 5, 5);
-            check(context.computeOnClient(client -> level("minecraft:smite")) == 0, "bar respects conflicts");
+            check(context.computeOnClient(client -> level("minecraft:smite")) == 0, "la barra respeta los conflictos");
 
-            // Smite conflicts with Sharpness, so clicking it must do nothing.
+            // Castigo choca con Filo, así que hacer clic en él no debe hacer nada.
             clickRow(context, "minecraft:smite", false);
-            check(context.computeOnClient(client -> level("minecraft:smite")) == 0, "Smite blocked by Sharpness");
+            check(context.computeOnClient(client -> level("minecraft:smite")) == 0, "Castigo bloqueado por Filo");
 
-            // Selects Looting III, Mending and Fire Aspect II + Sweeping Edge III from the inventory books.
+            // Selecciona Saqueo III, Reparación y Aspecto ígneo II + Barrido III con los libros del inventario.
             context.clickScreenButton("Mis libros");
             waitForPlan(context);
-            check(context.computeOnClient(client -> level("minecraft:looting")) == 3, "Looting III from my books");
-            check(context.computeOnClient(client -> overlay().view().plan().withinLimit()), "plan fits in survival");
+            check(context.computeOnClient(client -> level("minecraft:looting")) == 3, "Saqueo III de Mis libros");
+            check(context.computeOnClient(client -> overlay().view().plan().withinLimit()), "el plan cabe en supervivencia");
             context.takeScreenshot("wide_plan");
 
-            // "My books" again puts a level the player changed back to the level of their book.
+            // «Mis libros» vuelve a poner en el nivel del libro un nivel que el jugador había cambiado.
             clickRow(context, "minecraft:looting", false, RIGHT);
-            check(context.computeOnClient(client -> level("minecraft:looting")) == 2, "Looting lowered to II");
+            check(context.computeOnClient(client -> level("minecraft:looting")) == 2, "Saqueo bajado a II");
             context.clickScreenButton("Mis libros");
             waitForPlan(context);
-            check(context.computeOnClient(client -> level("minecraft:looting")) == 3, "My books restores Looting III");
+            check(context.computeOnClient(client -> level("minecraft:looting")) == 3, "Mis libros restaura Saqueo III");
 
-            // Clicking panel space with an item on the cursor must not drop the item. The anvil drops a
-            // carried item when the mouse is released outside its window, so the release must not reach it.
+            // Un clic en un hueco del panel con un objeto en el cursor no puede soltar el objeto. El yunque
+            // suelta lo que lleva el ratón si se suelta el botón fuera de su ventana: el evento no debe llegarle.
             setCarried(singleplayer, new ItemStack(Items.DIAMOND));
             context.waitFor(client -> !client.player.containerMenu.getCarried().isEmpty());
             Rect panel = context.computeOnClient(client -> overlay().layout().left());
             click(context, panel.x() + 3, panel.y() + 3, LEFT);
             context.waitTicks(3);
             check(singleplayer.getServer().computeOnServer(server ->
-                server.getPlayerList().getPlayers().get(0).containerMenu.getCarried().is(Items.DIAMOND)), "the item on the cursor is kept");
+                server.getPlayerList().getPlayers().get(0).containerMenu.getCarried().is(Items.DIAMOND)), "se conserva el objeto del cursor");
             setCarried(singleplayer, ItemStack.EMPTY);
             context.waitFor(client -> client.player.containerMenu.getCarried().isEmpty());
 
-            // Hovering a step shows its details.
+            // Pasar el ratón por un paso muestra sus detalles.
             Rect step = context.computeOnClient(client -> overlay().planPanel().stepRect(0));
             moveTo(context, step.x() + step.width() / 2, step.y() + step.height() / 2);
             context.waitTicks(2);
             context.takeScreenshot("wide_step_tooltip");
 
-            // Typing in the search box: "e" must not close the anvil and number keys must not move items.
+            // Escribir en el buscador: la «e» no debe cerrar el yunque ni los números deben mover objetos.
             Rect search = context.computeOnClient(client -> overlay().enchantPanel().searchBox());
             click(context, search.x() + 10, search.y() + 8, LEFT);
             context.getInput().typeChars("sweep 1");
@@ -118,24 +118,24 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
             context.waitForScreen(AnvilScreen.class);
             String searchState = context.computeOnClient(client -> "text='" + overlay().searchText() + "' focused="
                 + overlay().search().isFocused() + " screenFocus=" + overlay().screen().getFocused());
-            check(context.computeOnClient(client -> overlay().searchText()).equals("sweep 1"), "search text typed, got " + searchState);
+            check(context.computeOnClient(client -> overlay().searchText()).equals("sweep 1"), "texto de búsqueda escrito, obtenido " + searchState);
             context.takeScreenshot("wide_search");
             context.runOnClient(client -> overlay().search().setValue(""));
 
-            // Doing the first step (as far as the plan can tell) moves the highlight on.
+            // Completar el primer paso (hasta donde el plan puede saberlo) pasa el resaltado al siguiente.
             giveStepOutput(context, singleplayer, 0);
             context.waitFor(client -> overlay().progress() != null && overlay().progress().done(0));
             context.takeScreenshot("wide_progress");
 
-            // A small window switches to the tabbed layout with the anvil moved aside.
+            // Una ventana pequeña pasa al diseño con pestañas y el yunque desplazado a un lado.
             context.getInput().resizeWindow(854, 480);
             context.waitTicks(3);
-            check(context.computeOnClient(client -> overlay().layout().compact()), "compact layout at 854x480");
+            check(context.computeOnClient(client -> overlay().layout().compact()), "diseño compacto a 854x480");
             context.takeScreenshot("compact_enchantments");
 
-            // Dragging the scrollbar scrolls the list, and letting go of the button ends the drag.
+            // Arrastrar la barra de desplazamiento mueve la lista y soltar el botón termina el arrastre.
             Rect bar = context.computeOnClient(client -> overlay().enchantPanel().scrollbar());
-            check(bar != null, "a scrollbar on the enchantment list at 854x480");
+            check(bar != null, "barra de desplazamiento en la lista a 854x480");
             int barX = bar.x() + bar.width() / 2;
             moveTo(context, barX, bar.y() + 2);
             context.getInput().holdMouse(LEFT);
@@ -143,20 +143,20 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
             moveTo(context, barX, bar.bottom() - 1);
             context.waitTicks(2);
             int scrolled = context.computeOnClient(client -> overlay().enchantPanel().scrollOffset());
-            check(scrolled > 0, "dragging the scrollbar scrolls the list");
+            check(scrolled > 0, "arrastrar la barra desplaza la lista");
             context.takeScreenshot("compact_scrolled");
             context.getInput().releaseMouse(LEFT);
             context.waitTicks(1);
             moveTo(context, barX, bar.y() + 2);
             context.waitTicks(2);
-            check(context.computeOnClient(client -> overlay().enchantPanel().scrollOffset()) == scrolled, "the drag ends on release");
+            check(context.computeOnClient(client -> overlay().enchantPanel().scrollOffset()) == scrolled, "el arrastre termina al soltar");
 
             Rect tabs = context.computeOnClient(client -> overlay().layout().tabs());
             click(context, tabs.x() + tabs.width() * 3 / 4 - 9, tabs.y() + 8, LEFT);
             context.waitTicks(2);
             context.takeScreenshot("compact_plan");
 
-            // Hiding and showing again.
+            // Ocultar y volver a mostrar.
             context.clickScreenButton("×");
             context.waitFor(client -> !overlay().layout().visible());
             context.takeScreenshot("collapsed");
@@ -181,11 +181,11 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
 
     private static void check(boolean condition, String what) {
         if (!condition) {
-            throw new AssertionError("Expected: " + what);
+            throw new AssertionError("Se esperaba: " + what);
         }
     }
 
-    /** Places an anvil next to the player, opens it and puts a diamond sword in its first slot. */
+    /** Coloca un yunque junto al jugador, lo abre y pone una espada de diamante en la primera ranura. */
     private static void openAnvil(TestSingleplayerContext singleplayer) {
         singleplayer.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().get(0);
@@ -220,7 +220,7 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
     private record StepOutput(boolean sword, Map<String, Integer> levels) {
     }
 
-    /** Gives the player the item that step {@code index} produces, as if they had just done it. */
+    /** Da al jugador el objeto que produce el paso {@code index}, como si acabara de hacerlo. */
     private static void giveStepOutput(ClientGameTestContext context, TestSingleplayerContext singleplayer, int index) {
         StepOutput output = context.computeOnClient(client -> {
             PlanView.Step step = overlay().view().steps().get(index);
@@ -247,7 +247,7 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
         context.waitFor(client -> overlay().view() != null && !overlay().planning());
     }
 
-    /** Puts {@code stack} on the player's cursor (the item held by the mouse in the open menu). */
+    /** Pone {@code stack} en el cursor del jugador (el objeto que lleva el ratón en el menú abierto). */
     private static void setCarried(TestSingleplayerContext singleplayer, ItemStack stack) {
         singleplayer.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().get(0);
@@ -262,7 +262,7 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
 
     private static void clickRow(ClientGameTestContext context, String id, boolean shift, int button) {
         Rect row = context.computeOnClient(client -> overlay().enchantPanel().rowRect(id));
-        check(row != null, "a row for " + id);
+        check(row != null, "una fila para " + id);
         if (shift) {
             context.getInput().holdShift();
         }
@@ -275,7 +275,7 @@ public final class IncantamentumClientGameTest implements FabricClientGameTest {
 
     private static void clickLevel(ClientGameTestContext context, String id, int wanted, int max) {
         Rect bar = context.computeOnClient(client -> overlay().enchantPanel().levelBarRect(id));
-        check(bar != null, "level bar for " + id);
+        check(bar != null, "barra de niveles para " + id);
         int x = bar.x() + (LevelPicker.boundary(bar.width(), max, wanted - 1)
             + LevelPicker.boundary(bar.width(), max, wanted)) / 2;
         click(context, x, bar.y() + bar.height() / 2, LEFT);

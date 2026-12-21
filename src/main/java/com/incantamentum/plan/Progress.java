@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Tracks which steps are already done by looking at the items the player holds: a step is done
- * when its result exists, or when a later step that used that result is done.
+ * Sigue qué pasos están ya hechos mirando los objetos que tiene el jugador: un paso está hecho
+ * cuando existe su resultado, o cuando está hecho un paso posterior que usó ese resultado.
  */
 public final class Progress {
-    /** An item in the anvil menu (slot -1 is the item on the cursor). */
+    /** Un objeto del menú del yunque (la ranura -1 es el objeto que lleva el cursor). */
     public record Held(int slot, Item item, Map<EnchantInfo, Integer> enchantments) {
         boolean matches(PlanView.Node node, Target target) {
             Item expected = node.target() ? target.stack().getItem() : Items.ENCHANTED_BOOK;
@@ -53,7 +53,7 @@ public final class Progress {
             index.put(steps.get(i).node(), i);
         }
         boolean[] done = new boolean[steps.size()];
-        // The step that uses a result always comes later in the order, so walk backwards.
+        // El paso que usa un resultado siempre va después en el orden, así que se recorre al revés.
         for (int i = steps.size() - 1; i >= 0; i--) {
             PlanView.Step step = steps.get(i);
             Integer parent = index.get(view.parent(step.node()));
@@ -65,7 +65,7 @@ public final class Progress {
     private static List<Held> scan(AbstractContainerMenu menu, EnchantCatalog catalog) {
         List<Held> held = new ArrayList<>();
         for (int i = 0; i < menu.slots.size(); i++) {
-            // The result slot only previews an anvil use that has not happened yet.
+            // La ranura de resultado solo muestra un uso del yunque que aún no ha ocurrido.
             if (i != AnvilMenu.RESULT_SLOT) {
                 add(held, i, menu.slots.get(i).getItem(), catalog);
             }
@@ -80,7 +80,7 @@ public final class Progress {
         }
     }
 
-    /** Whether {@code stack} is the item {@code node} stands for (same item type and enchantments). */
+    /** Si {@code stack} es el objeto que representa {@code node} (mismo tipo y encantamientos). */
     public static boolean holds(ItemStack stack, PlanView.Node node, Target target, EnchantCatalog catalog) {
         return !stack.isEmpty() && new Held(0, stack.getItem(), Books.enchantments(stack, catalog)).matches(node, target);
     }
@@ -94,7 +94,7 @@ public final class Progress {
         return false;
     }
 
-    /** Menu slots holding the item for {@code node}, for highlighting. */
+    /** Ranuras del menú que tienen el objeto de {@code node}, para resaltarlas. */
     public List<Integer> slotsHolding(PlanView.Node node, Target target) {
         List<Integer> slots = new ArrayList<>();
         for (Held item : held) {
@@ -118,7 +118,7 @@ public final class Progress {
         return step >= 0 && step < done.length && done[step];
     }
 
-    /** Index of the first step still to do, or -1 when every step is done. */
+    /** Índice del primer paso que queda por hacer, o -1 cuando están todos hechos. */
     public int current() {
         return current;
     }

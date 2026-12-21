@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Left panel: the enchantments that fit the item, with a level picker per row. */
+/** Panel izquierdo: los encantamientos que admite el objeto, con un selector de nivel por fila. */
 final class EnchantPanel {
     private static final int MIN_ROW = 26;
     private static final int MAX_ROW = 30;
@@ -21,13 +21,13 @@ final class EnchantPanel {
     private static final int FOOTER = 22;
 
     /**
-     * One enchantment row.
-     *
-     * @param existing    level already on the item
-     * @param ownedLevels levels of this enchantment found in the inventory, highest first
-     * @param conflict    what blocks this enchantment, if anything
-     * @param onItem      whether {@code conflict} is on the item (else it is another selection)
-     */
+             * Una fila de encantamiento.
+             *
+             * @param existing    nivel que ya tiene el objeto
+             * @param ownedLevels niveles de este encantamiento hallados en el inventario, de mayor a menor
+             * @param conflict    qué bloquea este encantamiento, si hay algo
+             * @param onItem      si {@code conflict} está en el objeto (si no, es otra selección)
+             */
     record Row(EnchantInfo info, int selected, int existing, List<Integer> ownedLevels, EnchantInfo conflict, boolean onItem) {
         boolean maxed() {
             return existing >= info.maxLevel();
@@ -55,7 +55,7 @@ final class EnchantPanel {
         return new Rect(c.x(), c.y() + SEARCH_TOP, c.width(), 16);
     }
 
-    /** The enchantment list, sized to whole rows so none is cut off when the list is not scrolled. */
+    /** La lista de encantamientos, ajustada a filas completas para que ninguna quede cortada sin desplazar. */
     Rect list() {
         return Rect.wholeRows(listArea(), row());
     }
@@ -64,7 +64,7 @@ final class EnchantPanel {
         return content().band(LIST_TOP, FOOTER);
     }
 
-    /** Row height between MIN_ROW and MAX_ROW that fills the list with whole rows. */
+    /** Altura de fila entre MIN_ROW y MAX_ROW que llena la lista con filas completas. */
     int row() {
         return Rect.rowHeight(listArea(), MIN_ROW, MAX_ROW);
     }
@@ -187,7 +187,7 @@ final class EnchantPanel {
         }
         int nameX = r.x() + 3;
         if (!row.ownedLevels().isEmpty()) {
-            // Reserve the icon's full width and height: the bar starts after it.
+            // Se reserva todo el ancho del icono: la barra empieza después de él.
             canvas.item(overlay.bookIcon(), r.x() + 1, r.y());
             nameX = r.x() + 19;
         }
@@ -211,12 +211,12 @@ final class EnchantPanel {
                 applied = Theme.blend(applied, theme.well(), 0.45);
                 planned = Theme.blend(planned, theme.well(), 0.65);
             }
-            // A completed bar gets a single violet halo, including one-level
-            // enchantments and items that already have their maximum level.
+            // Una barra completa recibe un único halo violeta, también en encantamientos
+            // de nivel único y en objetos que ya tienen su nivel máximo.
             boolean complete = selected == max;
             if (complete) {
-                // Glow is perimeter-only: keep the original green and blue fills unchanged.
-                // One GUI pixel of soft halo: fits inside every row, away from ×.
+                // El resplandor es solo del perímetro: el verde y el azul originales no se tocan.
+                // Un píxel de interfaz de halo suave: cabe en cualquier fila, lejos de la ×.
                 canvas.outline(new Rect(bar.x() - 1, bar.y() - 1,
                     bar.width() + 2, bar.height() + 2), 0x88A15DE9);
             }
@@ -244,7 +244,7 @@ final class EnchantPanel {
                 canvas.outline(bar, theme.shadow());
             }
             if (complete) {
-                // Continuous bright rim over the full bar, not over the level text.
+                // Borde brillante continuo sobre toda la barra, sin tapar el número del nivel.
                 canvas.outline(bar, 0xFFC795FF);
             }
         }
@@ -300,7 +300,7 @@ final class EnchantPanel {
         return lines;
     }
 
-    /** Handles a click in this panel's list; returns whether it was inside the list. */
+    /** Atiende un clic en la lista del panel; devuelve si estaba dentro de la lista. */
     boolean click(double x, double y, MouseButton button, boolean shift) {
         Rect list = list();
         if (!list.contains(x, y)) {
@@ -317,7 +317,7 @@ final class EnchantPanel {
             int index = (int) ((y - inner.y() + scroll.offset()) / row());
             int width = inner.width() - (content > inner.height() ? ScrollState.BAR_WIDTH : 0);
             Rect r = new Rect(inner.x(), inner.y() + index * row() - scroll.offset(), width, row());
-            // The scrollbar is never an enchantment control.
+            // La barra de desplazamiento nunca es un control de encantamiento.
             if (!r.contains(x, y)) return true;
             Rect bar = levelBar(r, row);
             int level;
@@ -337,7 +337,7 @@ final class EnchantPanel {
         return true;
     }
 
-    /** Screen area of the row for enchantment {@code id} after scrolling it into view, or {@code null}. */
+    /** Zona de pantalla de la fila del encantamiento {@code id} tras desplazarla a la vista, o {@code null}. */
     Rect rowRect(String id) {
         Rect inner = list().inset(1);
         for (int i = 0; i < rows.size(); i++) {
@@ -371,7 +371,7 @@ final class EnchantPanel {
         return index >= 0 && index < rows.size() ? rows.get(index) : null;
     }
 
-    /** Left click raises the level and wraps to none, right click lowers it; with Shift: max, or none. */
+    /** El clic izquierdo sube el nivel y da la vuelta a ninguno; el derecho lo baja; con Mayús: máximo o ninguno. */
     static int nextLevel(Row row, MouseButton button, boolean shift) {
         int min = row.existing() + 1;
         int max = row.info().maxLevel();
@@ -397,7 +397,7 @@ final class EnchantPanel {
         return true;
     }
 
-    /** Moves the list along while its scrollbar is dragged. */
+    /** Desplaza la lista mientras se arrastra su barra de desplazamiento. */
     void updateDrag(double mouseY) {
         if (!scroll.dragging()) {
             return;
@@ -410,7 +410,7 @@ final class EnchantPanel {
         scroll.release();
     }
 
-    /** The scrollbar, or {@code null} while every row fits. Test hook. */
+    /** La barra de desplazamiento, o {@code null} mientras caben todas las filas. Gancho para pruebas. */
     Rect scrollbar() {
         Rect inner = list().inset(1);
         return rows.size() * row() > inner.height() ? ScrollState.track(inner) : null;

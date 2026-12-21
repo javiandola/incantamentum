@@ -10,30 +10,31 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Finds the cheapest order to put a set of books onto an item with an anvil.
+ * Encuentra el orden más económico para poner un conjunto de libros en un objeto con un yunque.
  *
- * <p>The search is exact dynamic programming over sets of books. For every set it keeps each
- * reachable prior work penalty with the cheapest way to reach it; a lower penalty is never worse
- * later on, so penalty/cost pairs dominated by another pair are dropped. Books with the same value
- * and penalty are interchangeable, so the sets are really multisets of book "classes", which keeps
- * large selections of similar books fast. Selections too large to search exactly get a balanced
- * greedy plan instead.
+ * <p>La búsqueda es programación dinámica exacta sobre conjuntos de libros. Para cada conjunto
+ * guarda cada penalización por usos previos alcanzable con la forma más barata de llegar a ella;
+ * una penalización menor nunca es peor después, así que las parejas (penalización, coste)
+ * dominadas por otra se descartan. Los libros con el mismo valor y la misma penalización son
+ * intercambiables, de modo que los conjuntos son en realidad multiconjuntos de «clases» de libro,
+ * lo que mantiene rápidas las selecciones grandes de libros parecidos. Las selecciones demasiado
+ * grandes para buscar de forma exacta reciben un plan voraz equilibrado.
  */
 public final class Optimizer {
-    /** Split evaluations the exact search may do (all-distinct books: 3^n). 50M covers 16 distinct books. */
+    /** Evaluaciones de partición que puede hacer la búsqueda exacta (libros distintos: 3^n). 50 M cubren 16 libros distintos. */
     static final long MAX_EXACT_WORK = 50_000_000L;
 
     private Optimizer() {
     }
 
     /**
-     * @param targetPenalty prior work penalty of the item in the anvil
-     * @param leaves        the books to apply
-     * @param mode          what to minimize
-     * @param stepLimit     the most a single anvil use may cost ({@link AnvilMath#MAX_SURVIVAL_COST} in
-     *                      survival, {@link AnvilMath#NO_LIMIT} in creative). When no plan fits, the best
-     *                      plan without a limit is returned and {@link Plan#withinLimit()} is false.
-     */
+             * @param targetPenalty penalización por usos previos del objeto que está en el yunque
+             * @param leaves        los libros que se van a aplicar
+             * @param mode          qué se minimiza
+             * @param stepLimit     lo máximo que puede costar un uso del yunque ({@link AnvilMath#MAX_SURVIVAL_COST} en
+             *                      supervivencia, {@link AnvilMath#NO_LIMIT} en creativo). Si ningún plan cabe, se
+             *                      devuelve el mejor plan sin límite y {@link Plan#withinLimit()} vale false.
+             */
     public static Plan solve(int targetPenalty, List<Leaf> leaves, Mode mode, int stepLimit) {
         Objects.requireNonNull(mode, "mode");
         if (leaves.isEmpty()) {
@@ -52,7 +53,7 @@ public final class Optimizer {
         return Plan.of(greedy(targetPenalty, leaves), stepLimit, false);
     }
 
-    /** Orders two costs for {@code mode}: levels then XP, or XP then levels. */
+    /** Ordena dos costes según {@code mode}: niveles y luego XP, o XP y luego niveles. */
     static int compare(Mode mode, long levelsA, long xpA, long levelsB, long xpB) {
         if (mode == Mode.EXPERIENCE) {
             int c = Long.compare(xpA, xpB);
@@ -63,9 +64,10 @@ public final class Optimizer {
     }
 
     /**
-     * Fallback for huge selections: repeatedly combine the two items with the lowest prior work,
-     * like a tournament bracket, keeping the more valuable book in the first slot so it is not paid for.
-     */
+             * Recurso para selecciones enormes: combina una y otra vez los dos elementos con menor
+             * penalización previa, como un cuadro de eliminatorias, dejando el libro más valioso en la
+             * primera ranura para no pagarlo.
+             */
     static PlanNode greedy(int targetPenalty, List<Leaf> leaves) {
         List<PlanNode> nodes = new ArrayList<>();
         nodes.add(PlanNode.target(targetPenalty));
@@ -98,7 +100,7 @@ public final class Optimizer {
         return nodes.get(0);
     }
 
-    /** Books grouped into interchangeable classes; a set of books is a mixed-radix number of per-class counts. */
+    /** Libros agrupados en clases intercambiables; un conjunto es un número en base mixta con las cuentas por clase. */
     private static final class Groups {
         final int classes;
         final int[] value;
@@ -137,7 +139,7 @@ public final class Optimizer {
                 stateCount = saturatingMultiply(stateCount, radix);
                 pairs = saturatingMultiply(pairs, radix * (radix + 1) / 2);
             }
-            // Larger state spaces are rejected by the work limit before any array is allocated.
+            // El límite de trabajo descarta los espacios de estados mayores antes de reservar memoria.
             states = (int) Math.min(stateCount, Integer.MAX_VALUE);
             work = stateCount > Integer.MAX_VALUE ? Long.MAX_VALUE : pairs;
         }
@@ -153,7 +155,7 @@ public final class Optimizer {
         }
     }
 
-    /** Non-dominated (penalty, cost) entries for one set of books, with back-pointers to rebuild the plan. */
+    /** Entradas (penalización, coste) no dominadas para un conjunto de libros, con punteros para reconstruir el plan. */
     private static final class Front {
         int size;
         int[] penalty = new int[2];
@@ -244,7 +246,7 @@ public final class Optimizer {
             }
         }
 
-        /** The cheapest plan, or {@code null} if every plan has a step above the limit. */
+        /** El plan más barato o {@code null} si todo plan tiene algún paso por encima del límite. */
         PlanNode solve() {
             int n = groups.states;
             int[] digits = new int[groups.classes];
@@ -272,7 +274,7 @@ public final class Optimizer {
             items[0] = start;
             for (int s = 1; s < n; s++) {
                 groups.decode(s, digits);
-                // The last anvil use puts book set `b` onto the item holding the other books.
+                // El último uso del yunque pone el conjunto de libros `b` en el objeto que ya lleva los otros.
                 Front front = combine(null, items[0], 0, books[s], s);
                 System.arraycopy(digits, 0, sub, 0, digits.length);
                 for (int b = previousSubState(s, digits, sub); b > 0; b = previousSubState(b, digits, sub)) {
@@ -298,7 +300,7 @@ public final class Optimizer {
             return buildItem(n - 1, best, pools);
         }
 
-        /** Adds every in-limit way of putting {@code right} (sacrifice) onto {@code left}. */
+        /** Añade todas las formas dentro del límite de poner {@code right} (sacrificio) en {@code left}. */
         private Front combine(Front out, Front left, int leftState, Front right, int rightState) {
             if (left == null || right == null) {
                 return out;
@@ -332,7 +334,7 @@ public final class Optimizer {
             return c != 0 ? c < 0 : front.penalty[i] < front.penalty[j];
         }
 
-        /** The class index if the digits describe exactly one book, otherwise -1. */
+        /** El índice de la clase si los dígitos describen exactamente un libro; si no, -1. */
         private static int singleBookClass(int[] digits) {
             int found = -1;
             for (int c = 0; c < digits.length; c++) {
@@ -347,10 +349,10 @@ public final class Optimizer {
         }
 
         /**
-         * Steps through the sub-multisets of the multiset with {@code max} digits, from largest to
-         * smallest. {@code current} holds the digits of {@code state} and is updated in place.
-         * Returns 0 once every non-empty proper sub-multiset has been visited.
-         */
+                         * Recorre los submulticonjuntos del multiconjunto de {@code max} dígitos, de mayor a menor.
+                         * {@code current} guarda los dígitos de {@code state} y se actualiza en el sitio.
+                         * Devuelve 0 cuando ya se han visitado todos los submulticonjuntos propios no vacíos.
+                         */
         private int previousSubState(int state, int[] max, int[] current) {
             int c = 0;
             while (c < current.length && current[c] == 0) {

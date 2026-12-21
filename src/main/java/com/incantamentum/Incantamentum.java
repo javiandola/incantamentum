@@ -17,7 +17,7 @@ public final class Incantamentum implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ScreenEvents.AFTER_INIT.register(AnvilOverlay::onScreenInit);
-        // Enchantments are data-driven: every world or server has its own registry.
+        // Los encantamientos son datos: cada mundo o servidor tiene su propio registro.
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> EnchantCatalog.invalidate());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Config.get().saveIfDirty());
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

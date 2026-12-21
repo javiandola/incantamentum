@@ -1,13 +1,13 @@
 package com.incantamentum.gui;
 
 /**
- * Where the panels go. With room on both sides of the anvil there is one panel each side ("wide");
- * otherwise the anvil moves left and a single tabbed panel sits to its right ("compact").
+ * Dónde van los paneles. Si hay sitio a ambos lados del yunque, uno a cada lado («ancho»); si no,
+ * el yunque se desplaza a la izquierda y un único panel con pestañas queda a su derecha («compacto»).
  *
- * @param left         enchantment panel (in compact mode the shared panel)
- * @param right        plan panel (in compact mode the shared panel)
- * @param collapsedTab the button that reopens the panels while they are hidden
- * @param shift        how far the anvil window moves horizontally
+ * @param left         panel de encantamientos (en modo compacto, el panel compartido)
+ * @param right        panel del plan (en modo compacto, el panel compartido)
+ * @param collapsedTab el botón que reabre los paneles mientras están ocultos
+ * @param shift        cuánto se desplaza horizontalmente la ventana del yunque
  */
 public record Layout(boolean visible, boolean compact, Rect left, Rect right, Rect collapsedTab, int shift) {
     static final int GAP = 4;
@@ -36,7 +36,7 @@ public record Layout(boolean visible, boolean compact, Rect left, Rect right, Re
         return new Layout(true, true, panel, panel, null, newLeft - leftPos);
     }
 
-    /** Row of tabs (compact mode), with room for the hide button at its right end. */
+    /** Fila de pestañas (modo compacto), con sitio para el botón de ocultar en su extremo derecho. */
     public Rect tabs() {
         Rect inner = left.inset(PADDING);
         return new Rect(inner.x(), inner.y(), inner.width(), TAB_HEIGHT);

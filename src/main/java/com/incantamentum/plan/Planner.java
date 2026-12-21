@@ -23,7 +23,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicLong;
 
-/** Turns a selection into books to combine, and solves the order off the render thread. */
+/** Convierte una selección en libros que combinar y resuelve el orden fuera del hilo de dibujo. */
 public final class Planner {
     private static final ExecutorService WORKER = Executors.newSingleThreadExecutor(runnable -> {
         Thread thread = new Thread(runnable, "Incantamentum planner");
@@ -37,16 +37,16 @@ public final class Planner {
     }
 
     /**
-     * Everything a plan depends on.
-     *
-     * @param wanted   enchantments to add, at their final level
-     * @param owned    enchanted books the player has
-     * @param creative players with infinite materials have no "Too Expensive!" limit
-     */
+             * Todo aquello de lo que depende un plan.
+             *
+             * @param wanted   encantamientos que se quieren añadir, en su nivel final
+             * @param owned    libros encantados que tiene el jugador
+             * @param creative los jugadores con materiales infinitos no tienen límite de «¡Demasiado caro!»
+             */
     public record Request(Target target, Map<EnchantInfo, Integer> wanted, List<Books.Owned> owned, Mode mode, boolean creative) {
     }
 
-    /** One book the plan applies: one the player owns, or a fresh single-enchantment book they still need. */
+    /** Un libro que aplica el plan: uno que tiene el jugador o uno nuevo de un solo encantamiento que aún necesita. */
     public record LeafBook(Map<EnchantInfo, Integer> enchantments, Books.Owned owned) {
         public int value() {
             int value = 0;
@@ -58,10 +58,10 @@ public final class Planner {
     }
 
     /**
-     * Solves on a background thread; the returned future completes on the client thread. A request
-     * that is still queued when a newer one arrives is skipped (its future fails with a
-     * {@link CancellationException}), so fast clicking never builds up a backlog of big searches.
-     */
+             * Resuelve en un hilo de fondo; el futuro devuelto se completa en el hilo del cliente. Una
+             * petición que siga en cola cuando llega otra más nueva se salta (su futuro falla con
+             * {@link CancellationException}), así que pulsar rápido no acumula búsquedas grandes.
+             */
     public static CompletableFuture<PlanView> plan(Request request) {
         List<LeafBook> books = chooseBooks(request.wanted(), request.owned());
         List<Leaf> leaves = new ArrayList<>(books.size());
@@ -75,7 +75,7 @@ public final class Planner {
         return CompletableFuture
             .supplyAsync(() -> {
                 if (generation != LATEST.get()) {
-                    throw new CancellationException("superseded by a newer plan request");
+                    throw new CancellationException("sustituida por una petición de plan más reciente");
                 }
                 return Optimizer.solve(request.target().repairCost(), leaves, request.mode(), limit);
             }, WORKER)
@@ -83,10 +83,10 @@ public final class Planner {
     }
 
     /**
-     * Uses owned books where they hold exactly wanted enchantments at exactly the wanted levels,
-     * preferring books that cover more enchantments, then books with less prior work. Everything
-     * else becomes a fresh book with one enchantment.
-     */
+             * Usa los libros que tiene el jugador cuando llevan exactamente los encantamientos pedidos y en
+             * los niveles pedidos, prefiriendo los que cubren más encantamientos y, luego, los de menos usos
+             * previos. Todo lo demás se convierte en un libro nuevo de un solo encantamiento.
+             */
     static List<LeafBook> chooseBooks(Map<EnchantInfo, Integer> wanted, List<Books.Owned> owned) {
         List<Books.Owned> usable = new ArrayList<>();
         for (Books.Owned book : owned) {

@@ -1,6 +1,6 @@
 package com.incantamentum.gui;
 
-/** Scroll position of a list and its draggable scrollbar. */
+/** Posición de desplazamiento de una lista y de su barra arrastrable. */
 final class ScrollState {
     static final int BAR_WIDTH = 6;
     private static final int MIN_THUMB = 10;
@@ -27,7 +27,7 @@ final class ScrollState {
         clamp(content, view);
     }
 
-    /** Scrolls the least amount that shows the band from {@code top} to {@code bottom} (content pixels). */
+    /** Desplaza lo mínimo para mostrar la franja de {@code top} a {@code bottom} (píxeles de contenido). */
     void reveal(int top, int bottom, int content, int view) {
         if (top < offset) {
             offset = top;
@@ -48,7 +48,7 @@ final class ScrollState {
         return new Rect(track.x(), y, track.width(), height);
     }
 
-    /** Starts dragging when the track is clicked; clicking beside the thumb jumps it under the mouse. */
+    /** Empieza el arrastre al pulsar la pista; pulsar junto al deslizador lo lleva bajo el ratón. */
     boolean press(double mouseX, double mouseY, Rect track, int content, int view) {
         if (!track.contains(mouseX, mouseY)) {
             return false;
@@ -60,7 +60,7 @@ final class ScrollState {
         return true;
     }
 
-    /** Follows the mouse from {@link #press} until {@link #release}, which the overlay calls when the button goes up. */
+    /** Sigue al ratón desde {@link #press} hasta {@link #release}, que el panel llama al soltar el botón. */
     void drag(double mouseY, Rect track, int content, int view) {
         if (!dragging) {
             return;

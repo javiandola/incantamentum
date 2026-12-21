@@ -37,7 +37,7 @@ class OptimizerTest {
 
     @Test
     void twoBooksPreferTheCheaperXpSplitWhenLevelsTie() {
-        // Item+5 then +3 costs 5 + 4 = 9 levels (55 + 40 XP); item+3 then +5 costs 3 + 6 = 9 (27 + 72 XP).
+        // Objeto+5 y luego +3 cuesta 5 + 4 = 9 niveles (55 + 40 XP); objeto+3 y luego +5 cuesta 3 + 6 = 9 (27 + 72 XP).
         Plan plan = Optimizer.solve(0, List.of(new Leaf(0, 5, 0), new Leaf(1, 3, 0)), Mode.LEVELS, SURVIVAL);
         assertEquals(9, plan.totalLevels());
         assertEquals(95, plan.totalExperience());
@@ -85,11 +85,11 @@ class OptimizerTest {
 
             long[] best = BruteForce.best(targetPenalty, leaves, mode, limit);
             if (best == null) {
-                assertFalse(plan.withinLimit(), "brute force found nothing within the limit");
+                assertFalse(plan.withinLimit(), "la fuerza bruta no encontró nada dentro del límite");
                 best = BruteForce.best(targetPenalty, leaves, mode, AnvilMath.NO_LIMIT);
                 assertNotNull(best);
             } else {
-                assertTrue(plan.withinLimit(), "a plan within the limit exists");
+                assertTrue(plan.withinLimit(), "existe un plan dentro del límite");
             }
             String context = "round " + round + " target " + targetPenalty + " leaves " + leaves + " limit " + limit;
             assertEquals(best[0], objective(plan, mode)[0], context);
@@ -135,13 +135,13 @@ class OptimizerTest {
 
     @Test
     void priorWorkModeFindsTheLowestFinalPenalty() {
-        // Four books fit in a balanced tree: final penalty 7 (three anvil uses deep).
+        // Cuatro libros caben en un árbol equilibrado: penalización final 7 (tres usos del yunque de profundidad).
         List<Leaf> leaves = List.of(new Leaf(0, 1, 0), new Leaf(1, 1, 0), new Leaf(2, 1, 0), new Leaf(3, 1, 0));
         Plan plan = Optimizer.solve(0, leaves, Mode.PRIOR_WORK, SURVIVAL);
         assertEquals(7, plan.finalPenalty());
     }
 
-    /** Replays the plan's steps in order: every input must exist when used, and every book is used once. */
+    /** Reproduce los pasos del plan en orden: toda entrada debe existir al usarse y cada libro se usa una vez. */
     private static void assertValid(Plan plan, int targetPenalty, List<Leaf> leaves) {
         Set<PlanNode> available = new HashSet<>();
         collectInputs(plan.root(), available);
@@ -149,7 +149,7 @@ class OptimizerTest {
         for (PlanNode step : plan.steps()) {
             assertTrue(available.remove(step.left()), "left input available");
             assertTrue(available.remove(step.right()), "right input available");
-            assertFalse(step.right().containsTarget(), "item never goes in the second slot");
+            assertFalse(step.right().containsTarget(), "el objeto nunca va en la segunda ranura");
             available.add(step);
         }
         assertEquals(Set.of(plan.root()), available);
@@ -174,7 +174,7 @@ class OptimizerTest {
         return node.isMerge() ? firstTarget(node.left()) : node;
     }
 
-    /** The mode's ranking tuple: what is minimized first, second and third. */
+    /** La terna de orden del modo: qué se minimiza primero, segundo y tercero. */
     static long[] objective(Plan plan, Mode mode) {
         return rank(mode, plan.totalLevels(), plan.totalExperience(), plan.finalPenalty());
     }
@@ -187,7 +187,7 @@ class OptimizerTest {
         };
     }
 
-    /** Tries every order of anvil uses (feasible only for a handful of books). */
+    /** Prueba todos los órdenes de usos del yunque (solo viable con unos pocos libros). */
     private static final class BruteForce {
         static long[] best(int targetPenalty, List<Leaf> leaves, Mode mode, int limit) {
             List<PlanNode> nodes = new ArrayList<>();

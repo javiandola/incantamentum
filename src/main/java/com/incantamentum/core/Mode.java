@@ -1,15 +1,15 @@
 package com.incantamentum.core;
 
-/** What the optimizer minimizes. Every mode keeps each step under the "Too Expensive!" limit when possible. */
+/** Qué minimiza el optimizador. Todo modo mantiene cada paso por debajo de «¡Demasiado caro!» si es posible. */
 public enum Mode {
-    /** Fewest experience levels in total, then fewest experience points. */
+    /** Menos niveles de experiencia en total y, a igualdad, menos puntos de experiencia. */
     LEVELS,
     /**
-     * Fewest experience points in total, then fewest levels. Assumes the player gathers the levels for
-     * each step separately, so several cheap steps can beat one expensive step.
-     */
+         * Menos puntos de experiencia en total y, a igualdad, menos niveles. Supone que el jugador reúne
+         * los niveles de cada paso por separado, así que varios pasos baratos pueden ganar a uno caro.
+         */
     EXPERIENCE,
-    /** Lowest prior work penalty on the finished item (cheaper future repairs), then fewest levels. */
+    /** Menor penalización por usos previos en el objeto final (reparaciones futuras más baratas) y luego menos niveles. */
     PRIOR_WORK;
 
     public Mode next() {

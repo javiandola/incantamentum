@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-/** Translated text for the overlay (keys live in {@code assets/incantamentum/lang}). */
+/** Textos traducidos del panel (las claves están en {@code assets/incantamentum/lang}). */
 final class Text {
     private Text() {
     }
@@ -25,7 +25,7 @@ final class Text {
         return String.format(Locale.ROOT, "%,d", value);
     }
 
-    /** "Sharpness V, Unbreaking III" */
+    /** «Filo V, Irrompibilidad III» */
     static String enchantments(Map<EnchantInfo, Integer> enchantments) {
         return enchantments.entrySet().stream()
             .map(entry -> entry.getKey().fullName(entry.getValue()).getString())
@@ -33,9 +33,9 @@ final class Text {
     }
 
     /**
-     * The enchantments, shortened to {@code maxWidth}: "Sharpness V, Looting III" if it fits, otherwise the
-     * first one with its level kept ("Sweeping E… III +1").
-     */
+             * Los encantamientos recortados a {@code maxWidth}: «Filo V, Saqueo III» si cabe; si no, el
+             * primero conservando su nivel («Barrido … III +1»).
+             */
     static String enchantmentsShort(Font font, Map<EnchantInfo, Integer> enchantments, int maxWidth) {
         String full = enchantments(enchantments);
         if (enchantments.isEmpty() || font.width(full) <= maxWidth) {
@@ -49,7 +49,7 @@ final class Text {
         return Canvas.ellipsize(font, info.name().getString(), maxWidth - font.width(tail)) + tail;
     }
 
-    /** One tooltip line per enchantment, indented under a heading. */
+    /** Una línea de descripción por encantamiento, sangrada bajo el título. */
     static void addEnchantmentLines(List<Component> lines, Map<EnchantInfo, Integer> enchantments) {
         enchantments.forEach((info, level) -> lines.add(Component.literal("  ")
             .append(info.fullName(level).copy().withStyle(info.curse() ? ChatFormatting.RED : ChatFormatting.GRAY))));

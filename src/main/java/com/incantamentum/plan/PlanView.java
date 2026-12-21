@@ -16,20 +16,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** A solved plan with everything the GUI needs to show it: items to render, enchantments and costs per step. */
+/** Un plan resuelto con todo lo que la interfaz necesita para mostrarlo: objetos, encantamientos y costes por paso. */
 public final class PlanView {
     /**
-     * An item that appears in the plan: the target, a book, or the result of a step.
-     *
-     * @param display an item stack to render and to show tooltips for
-     * @param owned   the book from the inventory this leaf stands for, if any
-     * @param missing a book the player does not have yet
-     */
+             * Un objeto que aparece en el plan: el objetivo, un libro o el resultado de un paso.
+             *
+             * @param display objeto que se dibuja y sobre el que se muestran descripciones
+             * @param owned   el libro del inventario que representa esta hoja, si lo hay
+             * @param missing un libro que el jugador todavía no tiene
+             */
     public record Node(PlanNode node, Map<EnchantInfo, Integer> enchantments, ItemStack display, boolean target,
                        Books.Owned owned, boolean missing) {
     }
 
-    /** One anvil use: {@code left} goes in the first slot, {@code right} in the second. */
+    /** Un uso del yunque: {@code left} va en la primera ranura y {@code right} en la segunda. */
     public record Step(int number, PlanNode node, Node left, Node right, Node output, boolean tooExpensive) {
         public int levels() {
             return node.stepLevels();
@@ -118,7 +118,7 @@ public final class PlanView {
         return nodes.values();
     }
 
-    /** The step that consumes {@code node}, or {@code null} for the finished item. */
+    /** El paso que consume {@code node}, o {@code null} para el objeto terminado. */
     public PlanNode parent(PlanNode node) {
         return parents.get(node);
     }
@@ -127,7 +127,7 @@ public final class PlanView {
         return nodes.get(plan.root());
     }
 
-    /** Books in the plan that the player does not have yet. */
+    /** Libros del plan que el jugador todavía no tiene. */
     public int missingBooks() {
         return missingBooks;
     }

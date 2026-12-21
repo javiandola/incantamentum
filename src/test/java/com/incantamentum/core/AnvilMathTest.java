@@ -7,10 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AnvilMathTest {
     @Test
     void bookMultiplierHalvesAnvilCostButNeverBelowOne() {
-        assertEquals(1, AnvilMath.bookMultiplier(1)); // Sharpness, Protection, Efficiency
-        assertEquals(1, AnvilMath.bookMultiplier(2)); // Unbreaking
-        assertEquals(2, AnvilMath.bookMultiplier(4)); // Mending, Looting
-        assertEquals(4, AnvilMath.bookMultiplier(8)); // Silk Touch, Thorns
+        assertEquals(1, AnvilMath.bookMultiplier(1)); // Filo, Protección, Eficiencia
+        assertEquals(1, AnvilMath.bookMultiplier(2)); // Irrompibilidad
+        assertEquals(2, AnvilMath.bookMultiplier(4)); // Reparación, Saqueo
+        assertEquals(4, AnvilMath.bookMultiplier(8)); // Toque de seda, Espinas
         assertEquals(1, AnvilMath.bookMultiplier(0));
     }
 

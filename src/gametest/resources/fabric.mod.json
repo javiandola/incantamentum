@@ -7,7 +7,8 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "com.incantamentum.gui.IncantamentumClientGameTest",
-      "com.incantamentum.gui.IncantamentumRegresionClientGameTest"
+      "com.incantamentum.gui.IncantamentumRegresionClientGameTest",
+      "com.incantamentum.gui.IncantamentumServidorDedicadoClientGameTest"
     ]
   },
   "depends": {

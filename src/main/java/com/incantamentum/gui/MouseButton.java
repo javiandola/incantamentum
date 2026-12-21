@@ -3,8 +3,8 @@ package com.incantamentum.gui;
 import com.mojang.blaze3d.platform.InputConstants;
 
 /**
- * Mouse buttons by meaning. The raw numbers differ between versions: GLFW (up to 26.2) has
- * left = 0 and right = 1, SDL (26.3 onward) has left = 1 and right = 3.
+ * Los botones del ratón por su significado. Los números bajan según la versión: GLFW (hasta 26.2)
+ * usa izquierdo = 0 y derecho = 1; SDL (26.3 en adelante) usa izquierdo = 1 y derecho = 3.
  */
 enum MouseButton {
     LEFT, RIGHT, MIDDLE, OTHER;

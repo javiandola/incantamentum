@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 
 /**
- * Drawing primitives for the overlay. Every Minecraft-version difference in 2D drawing lives here,
- * so the rest of the GUI code is identical on all supported versions.
+ * Primitivas de dibujo del panel. Toda diferencia entre versiones de Minecraft en el dibujo 2D
+ * vive aquí, para que el resto de la interfaz sea igual en la versión soportada.
  */
 public final class Canvas {
     private final GuiGraphicsExtractor graphics;
@@ -37,7 +37,7 @@ public final class Canvas {
         graphics.fill(rect.x(), rect.y(), rect.right(), rect.bottom(), argb);
     }
 
-    /** A 1px rectangle outline inside {@code rect}. */
+    /** Un contorno de 1 px por dentro de {@code rect}. */
     public void outline(Rect rect, int argb) {
         fill(rect.x(), rect.y(), rect.right(), rect.y() + 1, argb);
         fill(rect.x(), rect.bottom() - 1, rect.right(), rect.bottom(), argb);
@@ -61,7 +61,7 @@ public final class Canvas {
         *///?}
     }
 
-    /** Draws {@code text} cut to {@code maxWidth} pixels, ending in an ellipsis when it had to be cut. */
+    /** Dibuja {@code text} recortado a {@code maxWidth} píxeles, con puntos suspensivos si hubo que recortarlo. */
     public void textClipped(String text, int x, int y, int maxWidth, int argb, boolean shadow) {
         text(ellipsize(font, text, maxWidth), x, y, argb, shadow);
     }
@@ -78,7 +78,7 @@ public final class Canvas {
         *///?}
     }
 
-    /** Word-wraps {@code text} to the width of {@code area} and centres the lines in it. */
+    /** Parte {@code text} en líneas del ancho de {@code area} y centra las líneas en ella. */
     public void textWrappedCentered(Component text, Rect area, int argb) {
         List<FormattedCharSequence> lines = font.split(text, area.width() - 8);
         int y = area.y() + (area.height() - lines.size() * (font.lineHeight + 1)) / 2;
@@ -96,7 +96,7 @@ public final class Canvas {
         *///?}
     }
 
-    /** Restricts drawing to {@code rect} until {@link #popClip()}. */
+    /** Restringe el dibujo a {@code rect} hasta {@link #popClip()}. */
     public void pushClip(Rect rect) {
         graphics.enableScissor(rect.x(), rect.y(), rect.right(), rect.bottom());
     }
@@ -105,7 +105,7 @@ public final class Canvas {
         graphics.disableScissor();
     }
 
-    /** Shows a tooltip after everything else on screen has been drawn. */
+    /** Muestra una descripción flotante después de dibujar todo lo demás en pantalla. */
     public void tooltip(List<Component> lines, int mouseX, int mouseY) {
         if (lines.isEmpty()) {
             return;

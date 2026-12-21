@@ -12,19 +12,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The item in the anvil's first slot, which the plan enchants.
+ * El objeto de la primera ranura del yunque, el que encanta el plan.
  *
- * @param stack      snapshot of the item
- * @param itemId     registry id of the item type; saved selections are keyed by it
- * @param book       an enchanted book accepts every enchantment in the anvil
- * @param existing   enchantments already on the item
- * @param repairCost the item's prior work penalty
- * @param applicable enchantments the anvil can put on this item, in catalog order
+ * @param stack      instantánea del objeto
+ * @param itemId     id de registro del tipo de objeto; por él se guardan las selecciones
+ * @param book       un libro encantado admite cualquier encantamiento del yunque
+ * @param existing   encantamientos que ya tiene el objeto
+ * @param repairCost penalización por usos previos del objeto
+ * @param applicable encantamientos que el yunque puede poner en este objeto, en el orden del catálogo
  */
 public record Target(ItemStack stack, String itemId, boolean book, Map<EnchantInfo, Integer> existing,
                      int repairCost, List<EnchantInfo> applicable) {
 
-    /** Reads the item, or returns {@code null} for an empty slot. */
+    /** Lee el objeto o devuelve {@code null} si la ranura está vacía. */
     public static Target of(ItemStack stack, EnchantCatalog catalog) {
         if (stack.isEmpty()) {
             return null;
@@ -47,7 +47,7 @@ public record Target(ItemStack stack, String itemId, boolean book, Map<EnchantIn
         return existing.getOrDefault(info, 0);
     }
 
-    /** An enchantment already on the item that blocks {@code info}, or {@code null}. */
+    /** Un encantamiento que ya está en el objeto y bloquea a {@code info}, o {@code null}. */
     public EnchantInfo conflictOnItem(EnchantInfo info) {
         for (EnchantInfo other : existing.keySet()) {
             if (!other.equals(info) && !info.compatibleWith(other)) {
@@ -57,7 +57,7 @@ public record Target(ItemStack stack, String itemId, boolean book, Map<EnchantIn
         return null;
     }
 
-    /** Whether {@code other} is the same item in the same state (type, enchantments and prior work). */
+    /** Si {@code other} es el mismo objeto en el mismo estado (tipo, encantamientos y usos previos). */
     public boolean sameAs(ItemStack other, EnchantCatalog catalog) {
         return !other.isEmpty()
             && other.getItem() == stack.getItem()
@@ -65,7 +65,7 @@ public record Target(ItemStack stack, String itemId, boolean book, Map<EnchantIn
             && Books.enchantments(other, catalog).equals(existing);
     }
 
-    /** Anvils refuse stacked items: the cost is forced to 40. */
+    /** El yunque rechaza objetos apilados: el coste se fuerza a 40. */
     public boolean stacked() {
         return stack.getCount() > 1;
     }

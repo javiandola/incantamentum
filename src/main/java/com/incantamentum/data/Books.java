@@ -17,20 +17,20 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Enchanted books the player already has, and helpers for reading enchantments off items. */
+/** Libros encantados que ya tiene el jugador y utilidades para leer encantamientos de los objetos. */
 public final class Books {
     private Books() {
     }
 
     /**
-     * An enchanted book in the anvil's second slot or the player's inventory.
-     *
-     * @param slot index in the anvil menu, used to highlight it
-     */
+             * Un libro encantado en la segunda ranura del yunque o en el inventario del jugador.
+             *
+             * @param slot índice en el menú del yunque, sirve para resaltarlo
+             */
     public record Owned(int slot, Map<EnchantInfo, Integer> enchantments, int repairCost) {
     }
 
-    /** Every enchanted book in the anvil menu, except the one being enchanted (first slot) and the preview (result slot). */
+    /** Todos los libros encantados del menú del yunque, salvo el que se encanta (primera ranura) y la vista previa (resultado). */
     public static List<Owned> scan(AbstractContainerMenu menu, EnchantCatalog catalog) {
         List<Owned> books = new ArrayList<>();
         for (int i = 0; i < menu.slots.size(); i++) {
@@ -51,7 +51,7 @@ public final class Books {
         return books;
     }
 
-    /** Enchantments on an item, or stored in a book, as catalog entries. Unknown enchantments are skipped. */
+    /** Encantamientos de un objeto o guardados en un libro como entradas del catálogo. Los desconocidos se omiten. */
     public static Map<EnchantInfo, Integer> enchantments(ItemStack stack, EnchantCatalog catalog) {
         Map<EnchantInfo, Integer> out = new LinkedHashMap<>();
         ItemEnchantments enchantments = EnchantmentHelper.getEnchantmentsForCrafting(stack);
@@ -65,7 +65,7 @@ public final class Books {
         return out;
     }
 
-    /** A copy of {@code base} carrying exactly {@code enchantments} and the given prior work penalty, for display. */
+    /** Una copia de {@code base} con exactamente {@code enchantments} y la penalización previa indicada, para mostrar. */
     public static ItemStack withEnchantments(ItemStack base, Map<EnchantInfo, Integer> enchantments, int repairCost) {
         ItemStack stack = base.copy();
         EnchantmentHelper.updateEnchantments(stack, mutable -> {

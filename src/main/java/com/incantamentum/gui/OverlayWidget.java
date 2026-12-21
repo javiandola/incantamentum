@@ -6,9 +6,9 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 
 /**
- * Draws the whole overlay as one of the screen's widgets: after the anvil background, before the
- * slot items and tooltips. It never takes input itself; {@link AnvilOverlay} handles that through
- * Fabric's screen events, whose shape is the same for every widget and every version.
+ * Dibuja todo el panel como un control más de la pantalla: después del fondo del yunque y antes de
+ * los objetos de las ranuras y las descripciones. No recibe entrada por sí mismo; de eso se encarga
+ * {@link AnvilOverlay} mediante los eventos de pantalla de Fabric, iguales para todo control y versión.
  */
 final class OverlayWidget extends AbstractWidget {
     private final AnvilOverlay overlay;

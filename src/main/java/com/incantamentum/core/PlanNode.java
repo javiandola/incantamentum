@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A node of an anvil plan: the target item, a single book, or the result of one anvil use that
- * combines {@link #left()} (first slot) with {@link #right()} (second slot, the sacrifice).
+ * Un nodo de un plan de yunque: el objeto objetivo, un libro suelto o el resultado de un uso del
+ * yunque que combina {@link #left()} (primera ranura) con {@link #right()} (segunda ranura, el sacrificio).
  */
 public final class PlanNode {
     private final Leaf leaf;
@@ -34,10 +34,10 @@ public final class PlanNode {
         return new PlanNode(leaf, null, null, false, leaf.penalty(), leaf.value(), 0);
     }
 
-    /** One anvil use. The item can never be the sacrifice, so a node containing the target must be {@code left}. */
+    /** Un uso del yunque. El objeto nunca puede ser el sacrificio: un nodo con el objetivo debe ir en {@code left}. */
     public static PlanNode merge(PlanNode left, PlanNode right) {
         if (right.target) {
-            throw new IllegalArgumentException("the target item cannot go in the second slot");
+            throw new IllegalArgumentException("el objeto objetivo no puede ir en la segunda ranura");
         }
         long cost = AnvilMath.stepCost(right.value, left.penalty, right.penalty);
         int value = (int) Math.min((long) left.value + right.value, Integer.MAX_VALUE);
@@ -49,7 +49,7 @@ public final class PlanNode {
         return left != null;
     }
 
-    /** The single book this node stands for, or {@code null} for the target and for merges. */
+    /** El libro suelto que representa este nodo, o {@code null} para el objetivo y para las combinaciones. */
     public Leaf leaf() {
         return leaf;
     }
@@ -62,27 +62,27 @@ public final class PlanNode {
         return right;
     }
 
-    /** Whether this node is the target item or a result that contains it. */
+    /** Si este nodo es el objeto objetivo o un resultado que lo contiene. */
     public boolean containsTarget() {
         return target;
     }
 
-    /** Prior work penalty of the item this node produces. */
+    /** Penalización por usos previos del objeto que produce este nodo. */
     public int penalty() {
         return penalty;
     }
 
-    /** Levels this node costs when used as a sacrifice (sum of its books' values). */
+    /** Niveles que cuesta este nodo cuando se usa como sacrificio (suma de los valores de sus libros). */
     public int value() {
         return value;
     }
 
-    /** Level cost of the anvil use that produces this node; 0 for the target and books. */
+    /** Coste en niveles del uso del yunque que produce este nodo; 0 para el objetivo y los libros. */
     public int stepLevels() {
         return stepLevels;
     }
 
-    /** Every book under this node, left to right. */
+    /** Todos los libros de este nodo, de izquierda a derecha. */
     public List<Leaf> leaves() {
         List<Leaf> out = new ArrayList<>();
         collectLeaves(out);

@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-/** A complete order of anvil uses that puts every book onto the target item. */
+/** Un orden completo de usos del yunque que pone todos los libros en el objeto objetivo. */
 public final class Plan {
     private final PlanNode root;
     private final List<PlanNode> steps;
@@ -38,10 +38,11 @@ public final class Plan {
     }
 
     /**
-     * The order to perform the steps in. The player starts with the item in the anvil, so single books
-     * go onto it straight away; then every combined book is prepared, and finally those go onto the item
-     * one after another. That way the item leaves the anvil at most once.
-     */
+             * El orden en que hay que hacer los pasos. El jugador empieza con el objeto en el yunque, así que
+             * los libros sueltos se le aplican de inmediato; después se prepara cada libro combinado y, por
+             * último, esos libros se ponen en el objeto uno tras otro. Así el objeto sale del yunque como
+             * mucho una vez.
+             */
     static List<PlanNode> executionOrder(PlanNode root) {
         Deque<PlanNode> chain = new ArrayDeque<>();
         for (PlanNode node = root; node.isMerge(); node = node.left()) {
@@ -70,7 +71,7 @@ public final class Plan {
         return root;
     }
 
-    /** Anvil uses in the order to perform them. */
+    /** Usos del yunque en el orden en que hay que hacerlos. */
     public List<PlanNode> steps() {
         return steps;
     }
@@ -79,7 +80,7 @@ public final class Plan {
         return totalLevels;
     }
 
-    /** Experience points if the levels for each step are gathered separately (the classic calculator figure). */
+    /** Puntos de experiencia si los niveles de cada paso se reúnen por separado (la cifra clásica de calculadora). */
     public long totalExperience() {
         return totalExperience;
     }
@@ -92,7 +93,7 @@ public final class Plan {
         return root.penalty();
     }
 
-    /** Whether every step is allowed at the limit this plan was made for. */
+    /** Si todos los pasos caben en el límite con el que se hizo este plan. */
     public boolean withinLimit() {
         return maxStepLevels <= stepLimit;
     }
@@ -101,7 +102,7 @@ public final class Plan {
         return step.stepLevels() > stepLimit;
     }
 
-    /** False when the selection was too large for the exact search and a heuristic plan was used. */
+    /** False cuando la selección era demasiado grande para la búsqueda exacta y se usó un plan heurístico. */
     public boolean optimal() {
         return optimal;
     }

@@ -12,7 +12,7 @@ import net.minecraft.network.chat.Component;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Right panel: totals and the list of anvil steps. */
+/** Panel derecho: totales y lista de pasos del yunque. */
 final class PlanPanel {
     private static final int MIN_ROW = 20;
     private static final int MAX_ROW = 24;
@@ -20,7 +20,7 @@ final class PlanPanel {
     private static final int LIST_TOP = 46;
     private static final int FOOTER = 12;
 
-    /** Marker colours linking a step to the anvil slot each item goes in. */
+    /** Colores que enlazan un paso con la ranura del yunque en la que va cada objeto. */
     static final int FIRST_SLOT_COLOR = 0xFF4FA3FF;
     static final int SECOND_SLOT_COLOR = 0xFFFFB02E;
 
@@ -35,7 +35,7 @@ final class PlanPanel {
         return overlay.layout().planContent();
     }
 
-    /** The step list, sized to whole rows so none is cut off when the list is not scrolled. */
+    /** La lista de pasos, ajustada a filas completas para que ninguno quede cortado sin desplazar. */
     Rect list() {
         return Rect.wholeRows(listArea(), row());
     }
@@ -44,7 +44,7 @@ final class PlanPanel {
         return content().band(LIST_TOP, FOOTER);
     }
 
-    /** Row height between MIN_ROW and MAX_ROW that fills the list with whole rows. */
+    /** Altura de fila entre MIN_ROW y MAX_ROW que llena la lista con filas completas. */
     int row() {
         return Rect.rowHeight(listArea(), MIN_ROW, MAX_ROW);
     }
@@ -53,7 +53,7 @@ final class PlanPanel {
         scroll.reset();
     }
 
-    /** Scrolls so step {@code index} is visible. */
+    /** Desplaza la lista para que el paso {@code index} quede a la vista. */
     void reveal(int index) {
         PlanView view = overlay.view();
         if (view == null || index < 0) {
@@ -164,7 +164,7 @@ final class PlanPanel {
         if (view.request().creative()) {
             return new Status(Text.tr("plan.creative"), theme.textMuted());
         }
-        // Steps already done are paid for; compare the player's levels with what is left.
+        // Los pasos ya hechos están pagados: se compara el nivel del jugador con lo que queda.
         long remaining = 0;
         for (int i = 0; i < view.steps().size(); i++) {
             if (progress == null || !progress.done(i)) {
@@ -208,7 +208,7 @@ final class PlanPanel {
         int numberWidth = canvas.font().width(Integer.toString(overlay.view().steps().size()));
         String number = done ? "✔" : Integer.toString(step.number());
         canvas.text(number, r.x() + 1 + numberWidth - canvas.font().width(number), textY, done ? theme.good() : theme.textMuted(), false);
-        // The first-slot item as an icon; the second slot always holds a book, so it is named instead.
+        // El objeto de la primera ranura como icono; la segunda siempre lleva un libro, así que se nombra.
         int leftX = r.x() + numberWidth + 3;
         canvas.item(step.left().display(), leftX, iconY);
         canvas.fill(leftX + 1, iconY + 17, leftX + 15, iconY + 18, FIRST_SLOT_COLOR);
@@ -302,7 +302,7 @@ final class PlanPanel {
         return true;
     }
 
-    /** Screen area of step {@code index} after scrolling it into view. */
+    /** Zona de pantalla del paso {@code index} tras desplazarlo a la vista. */
     Rect stepRect(int index) {
         reveal(index);
         Rect inner = list().inset(1);
@@ -321,7 +321,7 @@ final class PlanPanel {
         return true;
     }
 
-    /** Moves the list along while its scrollbar is dragged. */
+    /** Desplaza la lista mientras se arrastra su barra de desplazamiento. */
     void updateDrag(double mouseY) {
         if (!scroll.dragging()) {
             return;

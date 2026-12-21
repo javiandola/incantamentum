@@ -10,8 +10,9 @@ import java.io.InputStream;
 import java.util.Optional;
 
 /**
- * Panel colours taken from the anvil texture of the active resource pack, so the overlay looks like
- * part of the anvil window in the default textures and in dark or recoloured packs alike.
+ * Colores del panel tomados de la textura del yunque del paquete de recursos activo, para que el
+ * panel parezca parte de la ventana del yunque con las texturas normales y con paquetes oscuros o
+ * recoloreados.
  */
 public record Theme(
     int panel, int highlight, int shadow, int outline,
@@ -21,10 +22,10 @@ public record Theme(
 ) {
     private static final Identifier ANVIL_TEXTURE = Identifier.withDefaultNamespace("textures/gui/container/anvil.png");
 
-    /** Colours of the vanilla anvil texture; used when the texture cannot be read. */
+    /** Colores de la textura vanilla del yunque; se usan cuando no se puede leer la textura. */
     public static final Theme VANILLA = derive(0xFFC6C6C6, 0xFFFFFFFF, 0xFF555555, 0xFF000000, 0xFF8B8B8B, 0xFFFFFFFF, 0xFF373737);
 
-    /** Samples the anvil texture of the current resource pack stack. */
+    /** Toma muestras de la textura del yunque de los paquetes de recursos activos. */
     public static Theme load() {
         try {
             Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(ANVIL_TEXTURE);
@@ -35,13 +36,13 @@ public record Theme(
                 return fromTexture(image);
             }
         } catch (Exception e) {
-            Incantamentum.LOGGER.debug("Could not sample the anvil texture, using default colours", e);
+            Incantamentum.LOGGER.debug("No se pudo muestrear la textura del yunque; se usan los colores predeterminados", e);
             return VANILLA;
         }
     }
 
     private static Theme fromTexture(NativeImage image) {
-        // Coordinates in the vanilla 256x256 layout; high-resolution packs scale them.
+        // Coordenadas de la textura vanilla de 256x256; los paquetes de alta resolución las escalan.
         int panel = sample(image, 8, 80);
         int well = sample(image, 34, 55);
         if (alpha(panel) < 200 || alpha(well) < 200) {
@@ -53,7 +54,7 @@ public record Theme(
 
     private static Theme derive(int panel, int highlight, int shadow, int outline, int slot, int slotHighlight, int slotShadow) {
         boolean dark = luminance(panel) < 0.42;
-        // The list background sits between the panel and slot colours so text stays readable.
+        // El fondo de la lista queda entre el color del panel y el de la ranura para que el texto se lea.
         int well = blend(panel, slot, 0.45);
         return new Theme(
             opaque(panel), opaque(highlight), opaque(shadow), opaque(outline),
@@ -93,7 +94,7 @@ public record Theme(
         return (0.2126 * ((argb >> 16) & 0xFF) + 0.7152 * ((argb >> 8) & 0xFF) + 0.0722 * (argb & 0xFF)) / 255.0;
     }
 
-    /** Mixes {@code b} into {@code a} by {@code amount} (0..1); the result is opaque. */
+    /** Mezcla {@code b} en {@code a} en la proporción {@code amount} (0..1); el resultado es opaco. */
     public static int blend(int a, int b, double amount) {
         int r = mix((a >> 16) & 0xFF, (b >> 16) & 0xFF, amount);
         int g = mix((a >> 8) & 0xFF, (b >> 8) & 0xFF, amount);
@@ -105,7 +106,7 @@ public record Theme(
         return (int) Math.round(a + (b - a) * amount);
     }
 
-    /** Draws a panel with the vanilla container frame: black rounded outline, light top-left and dark bottom-right bevel. */
+    /** Dibuja un panel con el marco vanilla: contorno negro redondeado y bisel claro arriba a la izquierda y oscuro abajo a la derecha. */
     public void drawPanel(Canvas canvas, Rect r) {
         int x = r.x();
         int y = r.y();
@@ -126,7 +127,7 @@ public record Theme(
         canvas.fill(right - 3, y + 3, right - 1, bottom - 2, shadow);
     }
 
-    /** Draws a sunken area like an inventory slot: dark top-left edge, light bottom-right edge. */
+    /** Dibuja un hueco hundido como una ranura del inventario: borde oscuro arriba a la izquierda y claro abajo a la derecha. */
     public void drawWell(Canvas canvas, Rect r) {
         canvas.fill(r, well);
         canvas.fill(r.x(), r.y(), r.right() - 1, r.y() + 1, wellShadow);
@@ -135,7 +136,7 @@ public record Theme(
         canvas.fill(r.right() - 1, r.y() + 1, r.right(), r.bottom() - 1, wellHighlight);
     }
 
-    /** A level-cost chip styled like the anvil's own "Enchantment Cost" label. */
+    /** La etiqueta del coste en niveles, con el estilo de «Coste de encantamiento» del yunque. */
     public int drawCost(Canvas canvas, String text, int right, int y, boolean tooExpensive) {
         int width = canvas.font().width(text);
         int left = right - width - 4;
